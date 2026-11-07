@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="es" translate="no" class="notranslate">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="google" content="notranslate">
+<title>Resúmenes de Ciencias · Español – Darija</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI',Tahoma,Arial,sans-serif;background:#eef2f9;color:#04032B;padding:16px}
+.wrap{max-width:900px;margin:0 auto}
+.toolbar{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:#fff;border-radius:12px;padding:12px 16px;margin-bottom:16px;box-shadow:0 2px 8px rgba(0,0,0,.08)}
+.toolbar label{font-weight:700;color:#1a3a5f;margin-right:10px;cursor:pointer}
+.btn{background:#f59e42;color:#fff;border:none;border-radius:10px;padding:10px 18px;font-weight:800;font-size:1rem;cursor:pointer}
+.btn:hover{background:#e67e22}
+.key{background:#FFF9DB;border:2px solid #e8b910;border-radius:12px;padding:10px 14px;margin-bottom:16px;font-size:.92rem;line-height:1.6}
+.topic{background:#fff;border-radius:16px;padding:20px 22px;margin-bottom:18px;box-shadow:0 4px 12px rgba(0,0,0,.08)}
+.topic h2{display:flex;justify-content:space-between;align-items:center;gap:12px;color:#254fba;font-size:1.5rem;border-bottom:3px solid #f59e42;padding-bottom:8px;margin-bottom:14px}
+.topic h2 .ar{direction:rtl;font-size:1.5rem}
+.sec{margin-bottom:14px}
+.sec h3{display:flex;justify-content:space-between;gap:12px;background:#E8EAFF;color:#254fba;border-radius:8px;padding:6px 12px;font-size:1.1rem;margin-bottom:8px}
+.sec h3 .ar{direction:rtl}
+.sec h3 .lat{font-weight:600;font-size:.9rem;color:#1a3a5f}
+.item{border-left:4px solid #254fba;padding:6px 12px;margin-bottom:8px;background:#fafbff;border-radius:0 8px 8px 0}
+.item .es{font-weight:600;line-height:1.5}
+.item .ar{direction:rtl;text-align:right;font-size:1.2rem;line-height:1.7;color:#1a3a5f;margin-top:2px}
+.item .lat{font-style:italic;color:#a17f00;font-size:.95rem;line-height:1.5;margin-top:2px}
+body.hide-es .es,body.hide-ar .ar,body.hide-lat .lat{display:none}
+@media print{
+ body{background:#fff;padding:0}
+ .toolbar,.key{display:none}
+ .topic{box-shadow:none;border:1px solid #bbb;page-break-after:always;break-after:page;margin:0}
+ .topic:last-child{page-break-after:auto}
+ .item{page-break-inside:avoid}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+ <div class="toolbar">
+  <div>
+   <label><input type="checkbox" id="cEs" checked> Español</label>
+   <label><input type="checkbox" id="cAr" checked> Darija (árabe)</label>
+  </div>
+  <button class="btn" onclick="window.print()">🖨️ Imprimir / PDF</button>
+ </div>
+ <div id="out"></div>
+</div>
+
+<script>
+const T = [
+{ es:"Aparato digestivo", ar:"الجهاز الهضمي", secs:[
+ { es:"1. Ingestión", ar:"الأكل", lat:"L-akl", items:[
+  ["El alimento entra en la boca y, con los dientes y la saliva, se forma el bolo alimenticio.",
+   "الماكلة كتدخل للفم، ومع الضروس والريق كيتكوّن البولو الغذائي (كتلة ديال الماكلة).",
+   "L-makla katdkhul lfam, w m3a d-druus w r-riq kaytkawwan l-bolo l-ghidai (kutla dyal l-makla)."],
+  ["El bolo pasa por la faringe, el esófago y llega al estómago.",
+   "البولو كيدوز من البلعوم والمريء حتى كيوصل للمعدة.",
+   "L-bolo kaydouz mn l-bal3um w l-mari' hta kaywsal l-l-m3ida."]]},
+ { es:"2. Digestión", ar:"الهضم", lat:"L-hadm", items:[
+  ["El bolo se mezcla con los jugos del estómago y se convierte en una papilla.",
+   "البولو كيتخلط مع العصارات ديال المعدة وكيولي عجينة.",
+   "L-bolo kaytkhlat m3a l-3asarat dyal l-m3ida w kayweli 3ajina."],
+  ["La papilla pasa al intestino delgado, se mezcla con los jugos del hígado y del páncreas y se separan los nutrientes.",
+   "العجينة كتدوز للمعى الدقيق، كتتخلط مع العصارات ديال الكبد والبنكرياس، وكيتفرّقو المغذيات.",
+   "L-3ajina katdouz l-l-m3a d-daqiq, katkhlat m3a l-3asarat dyal l-kbid w l-bankriyas, w kaytfarraqu l-mughdiyat."]]},
+ { es:"3. Absorción y expulsión", ar:"الامتصاص والإخراج", lat:"L-imtisas w l-ikhraj", items:[
+  ["Los nutrientes pasan a la sangre.","المغذيات كيدوزو للدم.","L-mughdiyat kaydouzu l-d-dam."],
+  ["Los desechos pasan al intestino grueso y se convierten en heces.","الفضلات كيدوزو للمعى الغليظ وكيولّيو غائط.","L-fadalat kaydouzu l-l-m3a l-ghlid w kayweliw gha'it."],
+  ["Las heces se expulsan por el ano.","الغائط كيتطرح من الشرج.","L-gha'it kaytrah mn ch-charj."]]}
+]},
+{ es:"Aparato circulatorio", ar:"الجهاز الدوري", secs:[
+ { es:"Vasos sanguíneos", ar:"الأوعية الدموية", lat:"L-awi3a d-damawiya", items:[
+  ["Arterias: llevan la sangre desde el corazón hasta los órganos.","الشرايين: كيحملو الدم من القلب للأعضاء.","Ch-charayin: kayhmlu d-dam mn l-qalb l-l-a3da'."],
+  ["Venas: llevan la sangre de vuelta al corazón.","الأوردة: كيرجّعو الدم للقلب.","L-awrida: kayrejj3u d-dam l-l-qalb."],
+  ["Capilares: vasos muy finos que unen arterias y venas y llegan a todas las partes del cuerpo.","الشعيرات الدموية: أوعية رقيقة بزاف كتربط الشرايين بالأوردة وكتوصل لجميع أجزاء الجسم.","Ch-chu3ayrat d-damawiya: awi3a rqiqa bzaf katrbat ch-charayin b-l-awrida w katwsal l-djami3 adjza' l-djism."]]},
+ { es:"Corazón", ar:"القلب", lat:"L-qalb", items:[
+  ["Órgano musculoso que bombea la sangre por todo el cuerpo.","عضو عضلي كيضخ الدم فجميع الجسم.","3udw 3adali kaydkhkh d-dam f-djami3 l-djism."]]},
+ { es:"Sangre", ar:"الدم", lat:"D-dam", items:[
+  ["Líquido rojo que reparte el oxígeno y los nutrientes y recoge los desechos.","سائل أحمر كيوزّع الأوكسجين والمغذيات وكيجمع الفضلات.","Sa'il ahmar kaywazza3 l-uksijin w l-mughdiyat w kayjma3 l-fadalat."]]}
+]},
+{ es:"El embarazo y el parto", ar:"الحمل والولادة", secs:[
+ { es:"Fecundación", ar:"الإخصاب", lat:"L-ikhsab", items:[
+  ["Ocurre en las trompas de Falopio, cuando un espermatozoide y un óvulo se unen y forman una única célula llamada cigoto.","كيوقع فقنوات فالوب، ملّي حيوان منوي وبويضة كيتجمعو وكيكوّنو خلية وحدة سميتها اللاقحة (cigoto).","Kaywqa3 f-qanawat Falub, melli hayawan manawi w bwida kaytjam3u w kaykawwnu khlia wahda smitha l-laqiha (cigoto)."]]},
+ { es:"Embarazo", ar:"الحمل", lat:"L-hamel", items:[
+  ["Dura 9 meses y tiene dos etapas: embrión y feto.","كيدوم 9 شهور وفيه جوج مراحل: الجنين الأولي (embrión) والجنين (feto).","Kaydum 9 chhur w fih jouj mrahel: l-janin l-awwali (embrión) w l-janin (feto)."],
+  ["El cigoto empieza a dividirse y se forma el embrión, que se implanta en el útero.","اللاقحة كتبدا تتقسم وكيتكوّن الجنين الأولي، وكيتثبّت فالرحم.","L-laqiha katbda tetqsem w kaytkawwan l-janin l-awwali, w kaytthebbet f-r-rahim."],
+  ["En la semana 9 los órganos principales ya están formados y el embrión pasa a llamarse feto.","فالأسبوع 9 الأعضاء الرئيسية كتكون سالات التكوين، والجنين الأولي كيولي كيتسمّى جنين (feto).","F-l-usbu3 9 l-a3da' r-ra'isiya katkun salat t-takwin, w l-janin l-awwali kayweli kaytsemma janin (feto)."]]},
+ { es:"Parto", ar:"الولادة", lat:"L-wilada", items:[
+  ["Después de 9 meses, el bebé nace por la vagina o mediante una cesárea.","من بعد 9 شهور، البيبي كيتزاد من المهبل أو بعملية قيصرية.","Mn b3d 9 chhur, l-bebe kaytzad mn l-mahbal wla b-3amaliya qaysariya."]]}
+]},
+{ es:"Aparato excretor (sistema urinario)", ar:"الجهاز الإخراجي (الجهاز البولي)", secs:[
+ { es:"Filtración", ar:"الترشيح", lat:"T-tarchih", items:[
+  ["La sangre llega a los riñones por los vasos sanguíneos.","الدم كيوصل للكلاوي عبر الأوعية الدموية.","D-dam kaywsal l-l-klawi 3bra l-awi3a d-damawiya."],
+  ["Los riñones limpian la sangre y separan las sustancias de desecho.","الكلاوي كيصفّيو الدم وكيفرزو المواد الفاسدة.","L-klawi kaysaffiw d-dam w kayfrzu l-mawad l-fasida."],
+  ["Con el exceso de agua y los desechos se forma la orina.","من الما الزايد والفضلات كيتكوّن البول.","Mn l-ma z-zayd w l-fadalat kaytkawwan l-bul."]]},
+ { es:"Transporte y almacenamiento", ar:"النقل والتخزين", lat:"N-naql w t-takhzin", items:[
+  ["La orina baja por los uréteres y se almacena en la vejiga.","البول كينزل من الحالبين وكيتخزّن فالمثانة.","L-bul kaynzel mn l-halibin w kaytkhezzen f-l-mathana."]]},
+ { es:"Eliminación", ar:"الإخراج", lat:"L-ikhraj", items:[
+  ["Cuando la vejiga está llena, expulsamos la orina por la uretra.","ملّي كتعمر المثانة، كنطرحو البول من الإحليل.","Melli katemmar l-mathana, kantarhu l-bul mn l-ihlil."]]}
+]},
+{ es:"Aparato respiratorio", ar:"الجهاز التنفسي", secs:[
+ { es:"1. Inspiración", ar:"الشهيق", lat:"Ch-chahiq", items:[
+  ["El diafragma se contrae y los pulmones se hinchan.","الحجاب الحاجز كيتقلّص والرئتين كيتنفخو.","L-hijab l-hajiz kaytqallas w r-ri'atin kayetnfkhu."],
+  ["El aire entra por las fosas nasales o la boca y viaja por la faringe, la laringe, la tráquea y los bronquios hasta los pulmones.","الهوا كيدخل من فتحات الأنف أو من الفم، وكيدوز من البلعوم والحنجرة والقصبة الهوائية والشعب الهوائية حتى كيوصل للرئتين.","L-hwa kaydkhul mn fatahat l-anf wla mn l-fam, w kaydouz mn l-bal3um w l-hendjra w l-qasaba l-hawa'iya w ch-chu3ab l-hawa'iya hta kaywsal l-r-ri'atin."]]},
+ { es:"2. Intercambio de gases", ar:"تبادل الغازات", lat:"Tabadul l-ghazat", items:[
+  ["En los pulmones, el oxígeno del aire pasa a la sangre y el dióxido de carbono de la sangre pasa al aire para ser expulsado.","فالرئتين، الأوكسجين ديال الهوا كيدوز للدم، وثاني أكسيد الكربون ديال الدم كيدوز للهوا باش يتطرح.","F-r-ri'atin, l-uksijin dyal l-hwa kaydouz l-d-dam, w thani uksid l-karbun dyal d-dam kaydouz l-l-hwa bach yettrah."]]},
+ { es:"3. Espiración", ar:"الزفير", lat:"Z-zafir", items:[
+  ["El diafragma se relaja y los pulmones se contraen.","الحجاب الحاجز كيرتاح والرئتين كيتقلصو.","L-hijab l-hajiz kayertah w r-ri'atin kayetqalsu."],
+  ["El aire con dióxido de carbono hace el camino inverso y sale por la boca o la nariz.","الهوا اللي فيه ثاني أكسيد الكربون كيدوز من نفس الطريق بالعكس وكيخرج من الفم أو الأنف.","L-hwa lli fih thani uksid l-karbun kaydouz mn nafs t-triq b-l-3aks w kaykhrej mn l-fam wla l-anf."]]}
+]},
+{ es:"Aparato reproductor", ar:"الجهاز التناسلي", secs:[
+ { es:"Masculino", ar:"الذكري", lat:"Dh-dakari", items:[
+  ["Pene: órgano reproductor masculino.","القضيب: العضو التناسلي الذكري.","L-qadib: l-3udw t-tanasuli dh-dakari."],
+  ["Testículos: órganos que producen los espermatozoides.","الخصيتان: أعضاء كيصنعو الحيوانات المنوية.","L-khuSyatan: a3da' kaySan3u l-hayawanat l-manawiya."],
+  ["Uretra: conducto de salida de la orina y los espermatozoides.","الإحليل: قناة كيخرج منها البول والحيوانات المنوية.","L-ihlil: qanat kaykhrej mnha l-bul w l-hayawanat l-manawiya."],
+  ["Espermatozoide: célula reproductora masculina.","الحيوان المنوي: الخلية التناسلية الذكرية.","L-hayawan l-manawi: l-khlia t-tanasuliya dh-dhakariya."]]},
+ { es:"Femenino", ar:"الأنثوي", lat:"L-unthawi", items:[
+  ["Ovarios: órganos que producen y almacenan los óvulos.","المبيضان: أعضاء كيصنعو ويخزنو البويضات.","L-mabidan: a3da' kaySan3u w kaykhzenu l-bwidat."],
+  ["Trompas de Falopio: conductos que conectan los ovarios con el útero.","قنوات فالوب: قنوات كتربط المبيضين بالرحم.","Qanawat Falub: qanawat katrbat l-mabidin b-r-rahim."],
+  ["Útero: órgano donde se desarrolla el bebé durante el embarazo.","الرحم: العضو اللي كيتكوّن فيه البيبي فالحمل.","R-rahim: l-3udw lli kaytkawwan fih l-bebe f-l-hamel."],
+  ["Vagina: conducto que comunica el útero con el exterior.","المهبل: قناة كتوصل الرحم بالخارج.","L-mahbal: qanat katwsal r-rahim b-l-kharij."],
+  ["Vulva: parte externa del aparato reproductor femenino.","الفرج: الجزء الخارجي من الجهاز التناسلي الأنثوي.","L-farj: l-djuz' l-kharidji mn l-djihaz t-tanasuli l-unthawi."],
+  ["Óvulo: célula reproductora femenina.","البويضة: الخلية التناسلية الأنثوية.","L-bwida: l-khlia t-tanasuliya l-unthawiya."]]}
+]}
+];
+
+const out = document.getElementById('out');
+out.innerHTML = T.map(t => `
+ <section class="topic">
+  <h2><span>${t.es}</span><span class="ar">${t.ar}</span></h2>
+  ${t.secs.map(s => `
+   <div class="sec">
+    <h3><span>${s.es}</span><span class="ar">${s.ar}</span></h3>
+    ${s.items.map(i => `
+     <div class="item">
+      <div class="es">${i[0]}</div>
+      <div class="ar">${i[1]}</div>
+     </div>`).join('')}
+   </div>`).join('')}
+ </section>`).join('');
+
+[['cEs','hide-es'],['cAr','hide-ar']].forEach(([id,cls]) => {
+  document.getElementById(id).addEventListener('change', e => {
+    document.body.classList.toggle(cls, !e.target.checked);
+  });
+});
+</script>
+</body>
+</html>

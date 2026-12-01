@@ -76,9 +76,12 @@ svg{width:100%;height:auto;display:block}
   <div class="home card">
     <div class="big">🗳️</div>
     <h2>Noche electoral</h2>
-    <p>Cuenta los votos, mira el reparto de escaños, la gráfica y las mayorías.</p>
-    <label for="censo">¿Cuántos votantes hay (escaños)?</label>
+    <p>Cuenta los votos, mira cómo se reparten los escaños, la gráfica y las mayorías.</p>
+    <label for="censo">1. ¿Cuántas personas votan? (votantes)</label>
     <input type="number" id="censo" min="3" max="60" value="23" inputmode="numeric">
+    <label for="vps">2. ¿Cuántos votos hacen falta para conseguir 1 escaño?</label>
+    <input type="number" id="vps" min="1" max="20" value="1" inputmode="numeric">
+    <div class="note" id="prev" style="text-align:left"></div>
     <div class="row" style="justify-content:center;margin-top:1rem">
       <button class="primary" id="bStart">Empezar el recuento</button>
     </div>
@@ -108,7 +111,7 @@ svg{width:100%;height:auto;display:block}
   </div>
   <div class="card"><h2>Escaños en el hemiciclo</h2><div id="hemi"></div><div id="legend" style="text-align:center"></div></div>
   <div class="grid2">
-    <div class="card"><h2>Gráfica de votos</h2><div id="chart"></div></div>
+    <div class="card"><h2>Gráfica: votos y escaños</h2><div id="chart"></div></div>
     <div class="card"><h2>Tabla de resultados</h2><div id="table"></div></div>
   </div>
   <div class="card"><h2>Mayorías</h2><div id="majs"></div></div>
@@ -123,7 +126,7 @@ svg{width:100%;height:auto;display:block}
 'use strict';
 var COLORS=[['Rojo','#D32F2F'],['Naranja','#EF6C00'],['Amarillo','#F9C80E'],['Verde','#2E8B57'],['Turquesa','#00A5A8'],['Azul','#1565C0'],['Morado','#7B2CBF'],['Rosa','#E8579A']];
 var KEY='nocheElectoral.v1';
-var S={censo:23,parties:[],hist:[],nid:1};
+var S={censo:23,vps:1,parties:[],hist:[],nid:1};
 var screen='home';
 
 /* ---------- utilidades ---------- */
@@ -132,10 +135,13 @@ function el(t,a,h){var e=document.createElement(t);if(a)for(var k in a)e.setAttr
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 function lum(h){var r=parseInt(h.substr(1,2),16),g=parseInt(h.substr(3,2),16),b=parseInt(h.substr(5,2),16);return(0.299*r+0.587*g+0.114*b)/255}
 function tc(h){return lum(h)>0.62?'#1b2430':'#fff'}
-function save(){try{localStorage.setItem(KEY,JSON.stringify({censo:S.censo,parties:S.parties,nid:S.nid}))}catch(e){}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify({censo:S.censo,vps:S.vps,parties:S.parties,nid:S.nid}))}catch(e){}}
 function load(){try{var d=JSON.parse(localStorage.getItem(KEY));if(d&&d.parties&&d.parties.length){return d}}catch(e){}return null}
 function total(){return S.parties.reduce(function(a,p){return a+p.votes},0)}
-function majority(){return Math.floor(S.censo/2)+1}
+function seatsOf(p){return Math.floor(p.votes/S.vps)}
+function totalSeats(){return Math.floor(S.censo/S.vps)}
+function assigned(){return S.parties.reduce(function(a,p){return a+seatsOf(p)},0)}
+function majority(){return Math.floor(totalSeats()/2)+1}
 function toast(m){var t=el('div',{class:'toast',role:'status'},esc(m));document.body.appendChild(t);setTimeout(function(){t.remove()},2200)}
 function snap(){S.hist.push(JSON.stringify(S.parties));if(S.hist.length>200)S.hist.shift()}
 
@@ -171,12 +177,15 @@ function defaultParties(){
   return [0,1,2,3].map(function(i){return{id:i+1,name:'Partido '+(i+1),color:COLORS[[0,5,3,2][i]][1],votes:0}})
 }
 $('bStart').onclick=function(){
-  var n=parseInt($('censo').value,10);
+  var n=parseInt($('censo').value,10),v=parseInt($('vps').value,10);
   if(!(n>=3&&n<=60)){info('Número no válido','Escribe un número de votantes entre 3 y 60.');return}
-  var go=function(){S.censo=n;S.parties=defaultParties();S.hist=[];S.nid=5;save();show('count',true)};
+  if(!(v>=1)||Math.floor(n/v)<3){info('Votos por escaño no válido','Con '+n+' votantes y '+v+' votos por escaño habría menos de 3 escaños. Prueba con '+Math.max(1,Math.floor(n/3))+' votos o menos.');return}
+  var go=function(){S.censo=n;S.vps=v;S.parties=defaultParties();S.hist=[];S.nid=5;save();show('count',true)};
   if(load())ask('¿Empezar de cero?','Hay un recuento guardado. Si empiezas de cero se borrará.','Empezar de cero',go,'warn');else go();
 };
-$('bContinue').onclick=function(){var d=load();if(!d)return;S.censo=d.censo;S.parties=d.parties;S.nid=d.nid||10;S.hist=[];$('censo').value=S.censo;show('count',true)};
+$('bContinue').onclick=function(){var d=load();if(!d)return;S.censo=d.censo;S.vps=d.vps||1;S.parties=d.parties;S.nid=d.nid||10;S.hist=[];$('censo').value=S.censo;$('vps').value=S.vps;show('count',true)}
+function prev(){var n=parseInt($('censo').value,10),v=parseInt($('vps').value,10),p=$('prev');if(n>=3&&v>=1){var y=Math.floor(n/v);p.innerHTML='<b>'+n+' votantes</b> ÷ <b>'+v+' votos por escaño</b> = <b>'+y+' escaños</b>'+(n%v?' (sobran '+(n%v)+' votos sueltos que no completan escaño)':'')+'.<br>Mayoría absoluta: <b>'+(Math.floor(y/2)+1)+' escaños</b>.'}else p.textContent=''}
+$('censo').oninput=prev;$('vps').oninput=prev;prev();;
 
 /* ---------- recuento ---------- */
 function renderCount(){
@@ -185,7 +194,7 @@ function renderCount(){
     var c=el('div',{class:'party'});c.style.setProperty('--c',p.color);c.style.setProperty('--tc',tc(p.color));
     var top=el('div',{class:'top'});top.appendChild(el('div',{class:'name'},esc(p.name)));
     var ed=el('button',{class:'edit','aria-label':'Editar '+p.name},'✏️');ed.onclick=function(){editParty(p)};top.appendChild(ed);c.appendChild(top);
-    var num=el('div',{class:'num',role:'button',tabindex:'0','aria-label':p.name+': '+p.votes+' votos. Toca para sumar'},p.votes+'<small>de '+S.censo+' votos</small>');
+    var num=el('div',{class:'num',role:'button',tabindex:'0','aria-label':p.name+': '+p.votes+' votos. Toca para sumar'},p.votes+'<small>votos de '+S.censo+'</small><small>= '+seatsOf(p)+(seatsOf(p)===1?' escaño':' escaños')+'</small>');
     num.onclick=function(){addVote(p,1)};num.onkeydown=function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();addVote(p,1)}};c.appendChild(num);
     var ctl=el('div',{class:'ctl'});
     var m=el('button',{'aria-label':'Quitar un voto a '+p.name},'−');m.disabled=p.votes<=0;m.onclick=function(){addVote(p,-1)};
@@ -194,7 +203,7 @@ function renderCount(){
   });
   var t=total(),st=$('status');
   st.className='status'+(t===S.censo?' ok':(t>S.censo?' over':''));
-  st.textContent='Votos contados: '+t+' / '+S.censo+(t>S.censo?' (¡sobran!)':'');
+  st.textContent='Votos contados: '+t+' / '+S.censo+' · 1 escaño = '+S.vps+(S.vps===1?' voto':' votos')+(t>S.censo?' (¡sobran!)':'');
   $('bUndo').disabled=!S.hist.length;$('bAdd').disabled=S.parties.length>=8;
 }
 function addVote(p,d){
@@ -253,7 +262,7 @@ function sorted(){return S.parties.slice().sort(function(a,b){return b.votes-a.v
 function renderRes(){hemi();chart();table();majs();coal()}
 
 function hemi(){
-  var N=S.censo,R=N<=10?1:(N<=24?3:(N<=40?4:5));
+  var N=totalSeats(),R=N<=10?1:(N<=24?3:(N<=40?4:5));
   var W=700,cx=W/2,cy=345,rin=150,rout=300,rows=[],i;
   var radii=[];for(i=0;i<R;i++)radii.push(R===1?(rin+rout)/2:rin+(rout-rin)*i/(R-1));
   var sum=radii.reduce(function(a,b){return a+b},0),left=N,counts=[];
@@ -263,7 +272,7 @@ function hemi(){
   seats.sort(function(a,b){return b.th-a.th||a.r-b.r});
   var ord=[];sorted().forEach(function(p){for(var j=0;j<p.votes&&ord.length<N;j++)ord.push(p)});
   // orden de asiento: se respeta el orden de la lista (no por tamaño) para que no cambie al contar
-  ord=[];S.parties.forEach(function(p){for(var j=0;j<p.votes&&ord.length<N;j++)ord.push(p)});
+  ord=[];S.parties.forEach(function(p){for(var j=0;j<seatsOf(p)&&ord.length<N;j++)ord.push(p)});
   var gap=R>1?(rout-rin)/(R-1):80,minArc=Infinity;
   for(i=0;i<R;i++){if(counts[i]>1)minArc=Math.min(minArc,Math.PI*radii[i]/(counts[i]-1))}
   var rad=Math.max(9,Math.min(gap*0.4,minArc*0.42,30));
@@ -273,16 +282,16 @@ function hemi(){
     svg+=p?'<circle cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="'+rad.toFixed(1)+'" fill="'+p.color+'" stroke="#0006" stroke-width="1.5"/>'
           :'<circle cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="'+rad.toFixed(1)+'" fill="#fff" stroke="#9aa6b2" stroke-width="2" stroke-dasharray="4 3"/>';
   });
-  var t=total();
+  var t=assigned();
   svg+='<text x="'+cx+'" y="'+(cy-34)+'" text-anchor="middle" font-size="60" font-weight="800" fill="#1F4E79">'+t+'</text>'
-      +'<text x="'+cx+'" y="'+(cy+4)+'" text-anchor="middle" font-size="22" fill="#5b6573">de '+N+' escaños</text></svg>';
+      +'<text x="'+cx+'" y="'+(cy+4)+'" text-anchor="middle" font-size="22" fill="#5b6573">escaños de '+N+'</text></svg>';
   $('hemi').innerHTML=svg;
-  $('legend').innerHTML=S.parties.map(function(p){return '<span class="chip" style="background:'+p.color+';color:'+tc(p.color)+'">'+esc(p.name)+': '+p.votes+'</span>'}).join('')
-    +(t<N?'<div style="color:#5b6573;margin-top:.3rem">Los círculos vacíos son votos aún sin contar.</div>':'');
+  $('legend').innerHTML=S.parties.map(function(p){return '<span class="chip" style="background:'+p.color+';color:'+tc(p.color)+'">'+esc(p.name)+': '+seatsOf(p)+(seatsOf(p)===1?' escaño':' escaños')+'</span>'}).join('')
+    +(t<N?'<div style="color:#5b6573;margin-top:.3rem">Los círculos vacíos son escaños aún sin repartir (faltan votos por contar o hay votos sueltos que no completan un escaño).</div>':'');
 }
 
 function chart(){
-  var P=S.parties,n=P.length,W=520,H=340,L=44,B=60,T=24,Rm=12,pw=W-L-Rm,ph=H-T-B,N=S.censo;
+  var P=S.parties,n=P.length,W=520,H=340,L=44,B=68,T=24,Rm=12,pw=W-L-Rm,ph=H-T-B,N=S.censo;
   var svg='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Gráfica de barras de votos por partido">';
   var step=N>30?10:(N>12?5:2);
   for(var v=0;v<=N;v+=step){var y=T+ph-ph*v/N;svg+='<line x1="'+L+'" x2="'+(W-Rm)+'" y1="'+y+'" y2="'+y+'" stroke="#e2e8f0"/><text x="'+(L-6)+'" y="'+(y+4)+'" text-anchor="end" font-size="12" fill="#5b6573">'+v+'</text>'}
@@ -293,51 +302,53 @@ function chart(){
     svg+='<text x="'+(x+bw/2)+'" y="'+(y-6)+'" text-anchor="middle" font-size="15" font-weight="700" fill="#1b2430">'+p.votes+'</text>';
     var nm=p.name.length>12?p.name.slice(0,11)+'…':p.name;
     svg+='<text x="'+(x+bw/2)+'" y="'+(H-B+18)+'" text-anchor="middle" font-size="13" fill="#1b2430">'+esc(nm)+'</text>';
-    svg+='<text x="'+(x+bw/2)+'" y="'+(H-B+36)+'" text-anchor="middle" font-size="12" fill="#5b6573">'+pct(p.votes)+'</text>';
+    svg+='<text x="'+(x+bw/2)+'" y="'+(H-B+36)+'" text-anchor="middle" font-size="12" fill="#5b6573">'+pct(p.votes)+'</text><text x="'+(x+bw/2)+'" y="'+(H-B+52)+'" text-anchor="middle" font-size="12" font-weight="700" fill="#1F4E79">'+seatsOf(p)+(seatsOf(p)===1?' escaño':' escaños')+'</text>';
   });
-  var ym=T+ph-ph*majority()/N;
+  var ym=T+ph-ph*(majority()*S.vps)/N;
   svg+='<line x1="'+L+'" x2="'+(W-Rm)+'" y1="'+ym+'" y2="'+ym+'" stroke="#E8770E" stroke-width="2.5" stroke-dasharray="7 5"/>'
-     +'<text x="'+(W-Rm-4)+'" y="'+(ym-6)+'" text-anchor="end" font-size="12" font-weight="700" fill="#E8770E">mayoría absoluta: '+majority()+'</text>'
+     +'<text x="'+(W-Rm-4)+'" y="'+(ym-6)+'" text-anchor="end" font-size="12" font-weight="700" fill="#E8770E">mayoría absoluta: '+majority()+' escaños ('+(majority()*S.vps)+' votos)</text>'
      +'<line x1="'+L+'" x2="'+L+'" y1="'+T+'" y2="'+(T+ph)+'" stroke="#5b6573"/><line x1="'+L+'" x2="'+(W-Rm)+'" y1="'+(T+ph)+'" y2="'+(T+ph)+'" stroke="#5b6573"/></svg>';
   $('chart').innerHTML=svg;
 }
 function pct(v){return (v*100/S.censo).toFixed(1).replace('.',',')+' %'}
 
 function table(){
-  var h='<table><tr><th>Partido</th><th>Votos = escaños</th><th>Fracción</th><th>Porcentaje</th></tr>';
-  sorted().forEach(function(p){h+='<tr><td class="l"><span class="dot" style="background:'+p.color+'"></span>'+esc(p.name)+'</td><td><b>'+p.votes+'</b></td><td>'+p.votes+'/'+S.censo+'</td><td>'+pct(p.votes)+'</td></tr>'});
-  h+='<tr><td class="l"><b>Total contado</b></td><td><b>'+total()+'</b></td><td>'+total()+'/'+S.censo+'</td><td>'+pct(total())+'</td></tr></table>';
+  var h='<table><tr><th>Partido</th><th>Votos</th><th>% de votos</th><th>Escaños</th></tr>';
+  sorted().forEach(function(p){h+='<tr><td class="l"><span class="dot" style="background:'+p.color+'"></span>'+esc(p.name)+'</td><td><b>'+p.votes+'</b>/'+S.censo+'</td><td>'+pct(p.votes)+'</td><td><b>'+seatsOf(p)+'</b>/'+totalSeats()+'</td></tr>'});
+  h+='<tr><td class="l"><b>Total</b></td><td><b>'+total()+'</b>/'+S.censo+'</td><td>'+pct(total())+'</td><td><b>'+assigned()+'</b>/'+totalSeats()+'</td></tr></table>'
+   +'<p style="color:#5b6573;font-size:.9em">Cada <b>'+S.vps+(S.vps===1?' voto':' votos')+'</b> = 1 escaño. Escaños = votos ÷ '+S.vps+' (sin decimales).</p>';
   $('table').innerHTML=h;
 }
 
+function sortedSeats(){return S.parties.slice().sort(function(a,b){return seatsOf(b)-seatsOf(a)||b.votes-a.votes})}
 function majs(){
-  var s=sorted(),m=majority(),top=s[0],h='';
-  var tied=s.filter(function(p){return p.votes===top.votes});
-  if(total()===0){$('majs').innerHTML='<p>Todavía no hay votos.</p>';return}
-  if(tied.length>1)h+='<p><b>Mayoría simple:</b> hay empate en cabeza entre '+tied.map(function(p){return esc(p.name)}).join(' y ')+' ('+top.votes+' escaños). Nadie tiene mayoría simple.</p>';
-  else h+='<p><b>Mayoría simple:</b> <span class="chip" style="background:'+top.color+';color:'+tc(top.color)+'">'+esc(top.name)+'</span> con '+top.votes+' escaños (el que más tiene).</p>';
-  if(top.votes>=m&&tied.length===1)h+='<p><b>Mayoría absoluta ('+m+' de '+S.censo+'):</b> sí, <b>'+esc(top.name)+'</b> gobierna sin pactos.</p>';
-  else h+='<p><b>Mayoría absoluta ('+m+' de '+S.censo+'):</b> nadie llega. Al partido más votado le faltan <b>'+(m-top.votes)+'</b> escaños.</p>';
-  if(S.censo%2===1)h+='<p style="color:#5b6573;font-size:.9em">Recuerda: la mitad de '+S.censo+' es '+(S.censo/2).toString().replace('.',',')+', así que hacen falta '+m+'.</p>';
+  var s=sortedSeats(),m=majority(),Y=totalSeats(),top=s[0],ts=seatsOf(top),h='';
+  if(assigned()===0){$('majs').innerHTML='<p>Todavía no hay escaños repartidos.</p>';return}
+  var tied=s.filter(function(p){return seatsOf(p)===ts});
+  if(tied.length>1)h+='<p><b>Mayoría simple:</b> hay empate en cabeza entre '+tied.map(function(p){return esc(p.name)}).join(' y ')+' ('+ts+' escaños). Nadie tiene mayoría simple.</p>';
+  else h+='<p><b>Mayoría simple:</b> <span class="chip" style="background:'+top.color+';color:'+tc(top.color)+'">'+esc(top.name)+'</span> con '+ts+' escaños (el que más tiene).</p>';
+  if(ts>=m&&tied.length===1)h+='<p><b>Mayoría absoluta ('+m+' de '+Y+' escaños):</b> sí, <b>'+esc(top.name)+'</b> gobierna sin pactos.</p>';
+  else h+='<p><b>Mayoría absoluta ('+m+' de '+Y+' escaños):</b> nadie llega. Al partido más votado le faltan <b>'+(m-ts)+'</b> '+((m-ts)===1?'escaño':'escaños')+'.</p>';
+  h+='<p style="color:#5b6573;font-size:.9em">'+m+' escaños × '+S.vps+' votos = '+(m*S.vps)+' votos necesarios para la mayoría absoluta.'+(Y%2===1?' La mitad de '+Y+' es '+(Y/2).toString().replace('.',',')+', así que hacen falta '+m+'.':'')+'</p>';
   $('majs').innerHTML=h;
 }
 
 function coal(){
-  var P=S.parties.filter(function(p){return p.votes>0}),m=majority(),res=[],n=P.length;
-  if(P.some(function(p){return p.votes>=m})){$('coal').innerHTML='<p>Un partido ya tiene mayoría absoluta: no necesita coalición.</p>';return}
+  var P=S.parties.filter(function(p){return seatsOf(p)>0}),m=majority(),res=[],n=P.length;
+  if(P.some(function(p){return seatsOf(p)>=m})){$('coal').innerHTML='<p>Un partido ya tiene mayoría absoluta: no necesita coalición.</p>';return}
   for(var mask=1;mask<(1<<n);mask++){
-    var mem=[],sum=0;for(var i=0;i<n;i++)if(mask&(1<<i)){mem.push(P[i]);sum+=P[i].votes}
+    var mem=[],sum=0;for(var i=0;i<n;i++)if(mask&(1<<i)){mem.push(P[i]);sum+=seatsOf(P[i])}
     if(mem.length<2||sum<m)continue;
-    var minimal=mem.every(function(x){return sum-x.votes<m});
+    var minimal=mem.every(function(x){return sum-seatsOf(x)<m});
     if(minimal)res.push({mem:mem,sum:sum});
   }
   res.sort(function(a,b){return a.mem.length-b.mem.length||b.sum-a.sum});
   var h='<p>Partidos que sumados llegan a <b>'+m+'</b> escaños (solo se muestran las combinaciones que no tienen partidos «de sobra»):</p>';
-  if(!res.length)h+='<p class="note">Ninguna combinación llega a '+m+' (faltan votos por contar).</p>';
+  if(!res.length)h+='<p class="note">Ninguna combinación llega a '+m+' (faltan votos por contar o hay votos sueltos).</p>';
   else{h+='<table><tr><th>Coalición</th><th>Suma</th></tr>';
     res.forEach(function(r){h+='<tr><td class="l">'+r.mem.map(function(p){return '<span class="chip" style="background:'+p.color+';color:'+tc(p.color)+'">'+esc(p.name)+'</span>'}).join('+')+'</td><td><b>'+r.sum+'</b></td></tr>'});h+='</table>'}
   // parejas que NO llegan
-  var no=[];for(var a=0;a<n;a++)for(var b=a+1;b<n;b++){var s=P[a].votes+P[b].votes;if(s<m)no.push(esc(P[a].name)+' + '+esc(P[b].name)+' = '+s)}
+  var no=[];for(var a=0;a<n;a++)for(var b=a+1;b<n;b++){var s=seatsOf(P[a])+seatsOf(P[b]);if(s<m)no.push(esc(P[a].name)+' + '+esc(P[b].name)+' = '+s)}
   if(no.length)h+='<p style="margin-top:.7rem"><b>Parejas que no llegan:</b> '+no.join(' · ')+'</p>';
   $('coal').innerHTML=h;
 }

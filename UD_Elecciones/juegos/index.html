@@ -1,0 +1,31 @@
+<!DOCTYPE html><html lang="es"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Juegos: ¡Que vote la clase!</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}html{font-size:16px}html.big{font-size:20px}
+body{font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;background:linear-gradient(135deg,#1a3a5f 0%,#0d2340 100%);min-height:100vh;padding:14px;display:flex;flex-direction:column;align-items:center;color:#222}
+.card{background:#fff;border-radius:16px;box-shadow:0 12px 24px rgba(0,0,0,.18);width:100%;max-width:800px;padding:1.1rem}
+h1{color:#04032B;text-align:center;font-size:clamp(1.5rem,5vw,2.2rem);font-weight:900}.sub{text-align:center;color:#1a3a5f;margin:.3rem 0 1rem}
+.gc{display:flex;gap:.8rem;align-items:flex-start;text-decoration:none;color:inherit;border:2px solid #cfd6ea;border-radius:14px;padding:.8rem;margin-bottom:.7rem;background:#fff;transition:transform .1s,box-shadow .2s}
+.gc:hover,.gc:focus-visible{transform:translateY(-2px);box-shadow:0 6px 14px rgba(0,0,0,.15);border-color:#1a4b8c;outline:none}
+.em{font-size:2.2rem;line-height:1}.gc h3{color:#1a3a5f;font-size:1.1rem}.gc p{font-size:.93rem;color:#445;margin:.15rem 0}
+.meta{display:flex;flex-wrap:wrap;gap:.35rem;margin:.3rem 0}.chip{background:#E8EAFF;color:#1a3a5f;border-radius:999px;padding:.2rem .65rem;font-weight:700;font-size:.8rem}
+.bl{font-size:.8rem;color:#9a5300;font-weight:700}
+.tb{background:#E8EAFF;color:#1a3a5f;border:2px solid #cfd6ea;border-radius:999px;padding:.35rem .8rem;font-weight:800;cursor:pointer;min-height:40px}
+.top{display:flex;justify-content:flex-end;margin-bottom:.3rem}
+.app{display:block;text-align:center;margin-top:.5rem;color:#1a4b8c;font-weight:700}
+.sign{color:#cfd9ee;font-size:.8rem;margin-top:.8rem}
+.day{font-weight:900;color:#e67e22;margin:.8rem 0 .4rem;font-size:.95rem}
+</style></head><body><div class="card"><div class="top"><button class="tb" id="fs" aria-pressed="false">A+ Letra grande</button></div>
+<h1>🗳️ ¡Que vote la clase!</h1><p class="sub">Juegos para practicar lo que hemos aprendido. Elige uno.</p>
+<div class="day">DÍA 1</div>
+<a class="gc" href="1_Palabras_de_las_elecciones.html"><div class="em">🗳️</div><div><h3>Palabras de las elecciones</h3><p>Aprende y usa el vocabulario de unas elecciones.</p><div class="meta"><span class="chip">📅 Día 1</span><span class="chip">⏱ ≈ 6 min</span><span class="chip">🧩 8 retos</span></div><div class="bl">Recuerda · Comprende · Evalúa</div></div></a>
+<a class="gc" href="2_El_voto.html"><div class="em">✉️</div><div><h3>El voto: libre, igual, directo y secreto</h3><p>Descubre qué significa cada característica del voto y cómo se vota.</p><div class="meta"><span class="chip">📅 Día 1</span><span class="chip">⏱ ≈ 6 min</span><span class="chip">🧩 7 retos</span></div><div class="bl">Recuerda · Aplica · Analiza · Evalúa</div></div></a>
+<div class="day">DÍA 2</div>
+<a class="gc" href="3_Programa_y_campana.html"><div class="em">📣</div><div><h3>Programa y campaña</h3><p>Normas, carteles y debate: aprende a hacer una buena campaña.</p><div class="meta"><span class="chip">📅 Día 2</span><span class="chip">⏱ ≈ 7 min</span><span class="chip">🧩 8 retos</span></div><div class="bl">Comprende · Aplica · Analiza · Evalúa</div></div></a>
+<div class="day">DÍA 3</div>
+<a class="gc" href="4_Mayorias_y_escanos.html"><div class="em">🔢</div><div><h3>Mayorías y escaños</h3><p>Votantes, votos por escaño, mayoría simple y mayoría absoluta.</p><div class="meta"><span class="chip">📅 Día 3</span><span class="chip">⏱ ≈ 7 min</span><span class="chip">🧩 9 retos</span></div><div class="bl">Aplica · Analiza · Evalúa</div></div></a>
+<a class="gc" href="5_Pactos_y_coaliciones.html"><div class="em">🤝</div><div><h3>Pactos y coaliciones</h3><p>Si nadie llega a la mayoría absoluta, ¿cómo se gobierna?</p><div class="meta"><span class="chip">📅 Día 3</span><span class="chip">⏱ ≈ 7 min</span><span class="chip">🧩 8 retos</span></div><div class="bl">Aplica · Analiza · Evalúa</div></div></a>
+<a class="gc" href="6_Datos_y_graficas.html"><div class="em">📊</div><div><h3>Datos y gráficas</h3><p>Lee gráficas, usa fracciones y porcentajes con los resultados.</p><div class="meta"><span class="chip">📅 Día 3</span><span class="chip">⏱ ≈ 7 min</span><span class="chip">🧩 8 retos</span></div><div class="bl">Comprende · Aplica · Analiza</div></div></a>
+<a class="app" href="../index.html">🗳️ Abrir «Noche electoral» (contador de votos y resultados)</a></div><div class="sign">Creado por Manuel J. Ventura</div>
+<script>(function(){var b=document.getElementById('fs'),on=false;try{on=JSON.parse(localStorage.getItem('siurotJuegos')||'{}').big===true}catch(e){}
+function ap(){document.documentElement.classList.toggle('big',on);b.setAttribute('aria-pressed',String(on))}ap();
+b.onclick=function(){on=!on;ap();try{var p=JSON.parse(localStorage.getItem('siurotJuegos')||'{}');p.big=on;localStorage.setItem('siurotJuegos',JSON.stringify(p))}catch(e){}}})();</script></body></html>

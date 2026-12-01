@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Programa y campaña</title>
+<style>
+:root{--bd:#04032B;--b7:#1a3a5f;--b6:#1a4b8c;--or:#f59e42;--or7:#e67e22;--gr:#2ecc71;--rd:#e74c3c;--pn:#E8EAFF;--ln:#cfd6ea}
+*{box-sizing:border-box;margin:0;padding:0}
+html{font-size:16px}html.big{font-size:20px}
+body{font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;background:linear-gradient(135deg,#1a3a5f 0%,#0d2340 100%);min-height:100vh;color:#222;padding:14px;display:flex;flex-direction:column;align-items:center}
+.card{background:#fff;border-radius:16px;box-shadow:0 12px 24px rgba(0,0,0,.18);width:100%;max-width:800px;padding:1.1rem;position:relative}
+.topbar{display:flex;gap:.5rem;justify-content:flex-end;margin-bottom:.4rem;flex-wrap:wrap}
+.tb{background:var(--pn);color:var(--b7);border:2px solid var(--ln);border-radius:999px;padding:.35rem .8rem;font-weight:800;cursor:pointer;min-height:40px;font-size:.9rem}
+.tb[aria-pressed=true]{background:var(--b6);color:#fff;border-color:var(--b6)}
+.timer{font-weight:800;color:var(--b7);align-self:center;font-variant-numeric:tabular-nums}
+h1{color:var(--bd);font-size:clamp(1.5rem,5vw,2.3rem);font-weight:900;text-align:center}
+.sub{color:var(--b7);text-align:center;margin:.3rem 0 .8rem}
+.meta{display:flex;flex-wrap:wrap;gap:.4rem;justify-content:center;margin:.6rem 0}
+.chip{background:var(--pn);color:var(--b7);border-radius:999px;padding:.25rem .7rem;font-weight:700;font-size:.85rem}
+.chip.or{background:#fdebd0;color:#9a5300}
+.btn{background:var(--or);color:#fff;border:none;border-radius:10px;padding:.7rem 1.2rem;font-weight:800;font-size:1rem;cursor:pointer;min-height:48px;transition:transform .08s,box-shadow .2s}
+.btn:hover{transform:translateY(-2px);box-shadow:0 6px 14px rgba(0,0,0,.15)}
+.btn:disabled{opacity:.4;cursor:default;transform:none;box-shadow:none}
+.btn.sec{background:var(--b6)}.btn.ghost{background:#fff;color:var(--b6);border:2px solid var(--b6)}
+.btns{display:flex;gap:.6rem;flex-wrap:wrap;justify-content:center;margin-top:.9rem}
+button:focus-visible{outline:3px solid #001DFF;outline-offset:2px}
+.sec-v{display:none}.sec-v.on{display:block}
+.how{background:var(--pn);border-radius:12px;padding:.8rem 1rem;margin:.8rem 0;font-size:.95rem;line-height:1.5}
+.prog{height:10px;background:#e3e8f5;border-radius:99px;overflow:hidden;margin:.3rem 0 .7rem}
+.prog>i{display:block;height:100%;background:linear-gradient(90deg,var(--or),var(--or7));transition:width .3s}
+.head{display:flex;justify-content:space-between;align-items:center;gap:.5rem;font-weight:800;color:var(--b7);flex-wrap:wrap}
+.q{font-size:1.15rem;font-weight:700;color:var(--bd);margin:.5rem 0 .8rem;line-height:1.4}
+.opts{display:grid;gap:.55rem}
+.opt{background:#fff;border:2px solid var(--ln);border-radius:12px;padding:.7rem .9rem;text-align:left;font:inherit;font-size:1rem;cursor:pointer;min-height:48px;color:#222;line-height:1.35}
+.opt:hover:not(:disabled){border-color:var(--b6);background:#f4f7ff}
+.opt[aria-pressed=true]{border-color:var(--b6);background:#e4ecff}
+.opt.good{border-color:var(--gr);background:#e6f9ee}
+.opt.bad{border-color:var(--rd);background:#fdecea}
+.opt:disabled{cursor:default;opacity:.85}
+.fb{margin-top:.8rem;padding:.7rem .9rem;border-radius:12px;font-size:.98rem;line-height:1.45;display:none}
+.fb.good{display:block;background:#e6f9ee;border:2px solid var(--gr)}
+.fb.bad{display:block;background:#fdecea;border:2px solid var(--rd)}
+.fb.hint{display:block;background:#fff8e1;border:2px solid #f5c542}
+.fb ul{margin:.3rem 0 0 1.1rem}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:.6rem 1.2rem}
+@media(max-width:560px){.cols{gap:.5rem .6rem}.opt{padding:.6rem .7rem}}
+.mi{border:2px solid var(--ln);border-radius:10px;padding:.55rem .6rem;background:#fff;font:inherit;font-size:.95rem;cursor:pointer;text-align:left;min-height:48px;line-height:1.3;color:#222}
+.mi.sel{box-shadow:0 0 0 3px #001DFF}
+.mi.ok{border-color:var(--gr);background:#e6f9ee;cursor:default}
+.mi.bad{border-color:var(--rd);background:#fdecea}
+.mi[data-c="0"]{background:#ffe0e0}.mi[data-c="1"]{background:#dff0ff}.mi[data-c="2"]{background:#e2f7dc}.mi[data-c="3"]{background:#fff3c4}.mi[data-c="4"]{background:#eadcff}.mi[data-c="5"]{background:#ffe3f1}
+.mi.ok{background:#e6f9ee!important}.mi.bad{background:#fdecea!important}
+.pool{display:flex;flex-wrap:wrap;gap:.5rem;min-height:56px;padding:.5rem;background:#f3f5fb;border:2px dashed var(--ln);border-radius:12px;margin-bottom:.8rem}
+.boxes{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:.7rem}
+.bx{border:3px solid var(--b6);border-radius:12px;padding:.5rem;min-height:110px;background:#f7f9ff;cursor:pointer}
+.bx.over{background:#e4ecff}
+.bx h4{color:var(--b7);margin-bottom:.4rem;font-size:1rem;text-align:center}
+.bx .in{display:flex;flex-direction:column;gap:.4rem}
+.it{display:inline-block;background:#fff;border:2px solid var(--ln);border-radius:10px;padding:.45rem .6rem;font-size:.92rem;cursor:pointer;text-align:left;line-height:1.3;font-family:inherit;color:#222;min-height:44px}
+.it.sel{box-shadow:0 0 0 3px #001DFF}.it.ok{border-color:var(--gr);background:#e6f9ee;cursor:default}.it.bad{border-color:var(--rd);background:#fdecea}
+.ol{display:grid;gap:.45rem}
+.orw{display:flex;align-items:center;gap:.5rem;background:#fff;border:2px solid var(--ln);border-radius:10px;padding:.35rem .5rem}
+.orw.good{border-color:var(--gr);background:#e6f9ee}.orw.bad{border-color:var(--rd);background:#fdecea}
+.orw .n{font-weight:900;color:var(--b6);min-width:1.6rem;text-align:center}
+.orw .t{flex:1;font-size:.97rem;line-height:1.3}
+.orw button{border:2px solid var(--ln);background:#fff;border-radius:8px;width:44px;height:44px;font-size:1.1rem;cursor:pointer;color:var(--b6)}
+.orw button:disabled{opacity:.3}
+.fill{font-size:1.08rem;line-height:2.4;margin-bottom:.8rem}
+.blank{display:inline-block;min-width:7.5rem;min-height:2.1rem;border:2px dashed var(--b6);border-radius:8px;padding:0 .5rem;background:#f4f7ff;font:inherit;font-weight:700;cursor:pointer;vertical-align:middle;color:var(--bd)}
+.blank.sel{box-shadow:0 0 0 3px #001DFF}.blank.ok{border:2px solid var(--gr);background:#e6f9ee}.blank.bad{border:2px solid var(--rd);background:#fdecea}
+.bank{display:flex;flex-wrap:wrap;gap:.5rem}
+.w{background:var(--or);color:#fff;border:none;border-radius:999px;padding:.5rem 1rem;font-weight:800;font-size:1rem;cursor:pointer;min-height:44px}
+.w:disabled{opacity:.3}
+.numrow{display:flex;gap:.6rem;align-items:center;flex-wrap:wrap}
+.numrow input{font:inherit;font-size:1.6rem;font-weight:800;width:7rem;text-align:center;padding:.4rem;border:3px solid var(--b6);border-radius:12px;color:var(--bd)}
+.numrow span{font-weight:700;color:var(--b7)}
+.vis{margin:.2rem 0 .8rem;background:#f7f9ff;border:2px solid var(--ln);border-radius:12px;padding:.5rem}
+.vis svg{width:100%;height:auto;display:block;max-height:300px}
+.tbl{border-collapse:collapse;width:100%;font-size:.95rem}
+.tbl th,.tbl td{border:1px solid var(--ln);padding:.3rem .5rem;text-align:center}.tbl th{background:var(--b6);color:#fff}
+.score{font-size:4rem;font-weight:900;text-align:center;color:var(--b6);line-height:1}
+.rec{list-style:none;display:grid;gap:.35rem;margin:.6rem 0}
+.rec li{display:flex;gap:.5rem;align-items:center;background:#f3f5fb;border-radius:8px;padding:.35rem .6rem;font-size:.93rem}
+.rec b{min-width:1.4rem}
+.ovl{position:fixed;inset:0;background:rgba(5,10,40,.6);display:flex;align-items:center;justify-content:center;padding:1rem;z-index:50}
+.mdl{background:#fff;border-radius:14px;padding:1.1rem;max-width:520px;width:100%;max-height:90vh;overflow:auto;line-height:1.5}
+.mdl h3{color:var(--bd);margin-bottom:.5rem}.mdl ul{margin:.3rem 0 .3rem 1.1rem}
+.sign{color:#cfd9ee;font-size:.8rem;margin-top:.8rem;text-align:center}
+</style>
+</head>
+<body>
+<div class="card" id="app">
+  <div class="topbar">
+    <span class="timer" id="timer" aria-live="off"></span>
+    <button class="tb" id="bTm" aria-pressed="true" title="Mostrar u ocultar el cronómetro">⏱ Cronómetro</button>
+    <button class="tb" id="bFs" aria-pressed="false" title="Letra grande">A+ Letra grande</button>
+  </div>
+
+  <section class="sec-v on" id="vStart">
+    <h1 id="gT"></h1>
+    <p class="sub" id="gS"></p>
+    <div class="meta" id="gM"></div>
+    <div class="how" id="gH"></div>
+    <div class="btns"><button class="btn" id="bGo">▶ Empezar</button><a href="index.html" class="btn ghost" style="text-decoration:none;display:inline-flex;align-items:center">Menú de juegos</a></div>
+  </section>
+
+  <section class="sec-v" id="vPlay">
+    <div class="head"><span id="pStep"></span><span class="chip or" id="pBloom"></span></div>
+    <div class="prog"><i id="pBar"></i></div>
+    <div class="q" id="pQ"></div>
+    <div id="pVis"></div>
+    <div id="pBody"></div>
+    <div class="fb" id="pFb" role="status" aria-live="polite"></div>
+    <div class="btns">
+      <button class="btn ghost" id="bHint">💡 Pista</button>
+      <button class="btn ghost" id="bCheat">📄 Chuleta</button>
+      <button class="btn" id="bCheck">Comprobar</button>
+      <button class="btn sec" id="bNext" style="display:none">Siguiente ▶</button>
+    </div>
+  </section>
+
+  <section class="sec-v" id="vEnd">
+    <h1>¡Terminado!</h1>
+    <div class="score" id="eScore"></div>
+    <p class="sub" id="eMsg"></p>
+    <div class="meta" id="eMeta"></div>
+    <ul class="rec" id="eRec"></ul>
+    <div class="how" id="eKey"></div>
+    <div class="btns"><button class="btn" id="bAgain">↻ Repetir</button><a href="index.html" class="btn ghost" style="text-decoration:none;display:inline-flex;align-items:center">Menú de juegos</a></div>
+  </section>
+</div>
+<div class="sign">Creado por Manuel J. Ventura</div>
+
+<script>
+const GAME={"title": "Programa y campaña", "sub": "Normas, carteles y debate: aprende a hacer una buena campaña.", "day": 2, "mins": 7, "bloom": "Comprende · Aplica · Analiza · Evalúa", "what": "qué es una norma (obligación/prohibición), cómo escribir un buen programa, las fases de la campaña, el cartel y el debate respetuoso.", "cheat": "<ul><li>Una <b>norma<\/b> es una <b>obligación<\/b> («hay que…») o una <b>prohibición<\/b> («no se puede…»).<\/li><li>Una buena norma es <b>justa<\/b>, se puede <b>cumplir<\/b> y se puede <b>comprobar<\/b>.<\/li><li>Fases: partidos → programa → campaña → debate → jornada de reflexión → votación y escrutinio → pactos.<\/li><li>Cartel: nombre, logo, lema corto y una idea del programa.<\/li><li>En el debate se critica la propuesta, nunca a la persona.<\/li><\/ul>", "steps": [{"t": "sort", "bloom": "Aplica", "q": "Coloca cada norma en el lugar al que pertenece.", "hint": "Piensa dónde ocurre cada una: en la clase, en el patio o fuera del centro.", "boxes": ["Aula", "Recreo", "Salidas del centro"], "items": [{"x": "Hay que levantar la mano para hablar", "b": 0, "why": "es una norma de aula."}, {"x": "La mesa se deja recogida al terminar", "b": 0, "why": "es una norma de aula."}, {"x": "Los balones se guardan al acabar el recreo", "b": 1, "why": "es una norma de recreo."}, {"x": "Prohibido jugar en la zona de los baños", "b": 1, "why": "es una norma de recreo."}, {"x": "En la excursión se camina de dos en dos", "b": 2, "why": "es una norma de salidas."}, {"x": "Prohibido separarse del grupo en la visita", "b": 2, "why": "es una norma de salidas."}], "ok": "Un buen programa tiene normas para el aula, el recreo y las salidas."}, {"t": "sort", "bloom": "Comprende", "q": "¿Obligación o prohibición? Clasifica cada norma.", "hint": "Obligación = «hay que…». Prohibición = «no se puede…».", "boxes": ["Obligación (hay que…)", "Prohibición (no se puede…)"], "items": [{"x": "Hay que levantar la mano", "b": 0, "why": "dice lo que hay que hacer: obligación."}, {"x": "No se puede correr por los pasillos", "b": 1, "why": "dice lo que no se puede hacer: prohibición."}, {"x": "Todo el mundo debe hacer fila", "b": 0, "why": "«debe» marca una obligación."}, {"x": "Prohibido salir sin permiso", "b": 1, "why": "es una prohibición."}, {"x": "Hay que guardar los balones", "b": 0, "why": "es una obligación."}, {"x": "No está permitido gritar en el aula", "b": 1, "why": "es una prohibición."}]}, {"t": "choice", "bloom": "Evalúa", "q": "¿Cuál de estas normas es la mejor para el programa de un partido de clase?", "hint": "Una buena norma es justa, se puede cumplir y se puede comprobar.", "opts": [{"x": "Los balones se guardan en el cajón al sonar el timbre", "ok": true, "why": "Es clara, se puede cumplir y se ve si se cumple."}, {"x": "Todo el mundo será feliz", "ok": false, "why": "Es demasiado vaga: no se puede comprobar si se cumple."}, {"x": "Nadie hablará nunca en clase", "ok": false, "why": "Es imposible de cumplir y poco justa."}, {"x": "El recreo durará dos horas", "ok": false, "why": "La clase no puede decidirlo: no depende del partido."}]}, {"t": "choice", "bloom": "Analiza", "q": "¿Qué norma es INJUSTA y no debería estar en ningún programa?", "hint": "Busca la que trata distinto a unos compañeros por cómo son.", "opts": [{"x": "Quien lleve gafas no puede jugar al fútbol", "ok": true, "why": "Trata distinto a unos compañeros sin una razón justa."}, {"x": "Quien rompa algo ayudará a arreglarlo", "ok": false, "why": "Es justa: se responsabiliza de lo que hace."}, {"x": "Hay que turnarse para usar la pelota", "ok": false, "why": "Es justa: todos tienen su turno."}, {"x": "Nadie empuja a otra persona en la fila", "ok": false, "why": "Es justa: protege a todos."}]}, {"t": "order", "bloom": "Aplica", "q": "Ordena las fases de nuestras elecciones.", "hint": "Primero hay partidos y programas; después se hace campaña; la reflexión es justo antes de votar.", "items": ["Se forman los partidos", "Cada partido escribe su programa", "Campaña: carteles y discursos", "Debate entre los partidos", "Jornada de reflexión: no hay campaña", "Votación y escrutinio", "Pactos y gobierno"], "ok": "Primero se organiza, luego se convence, después se vota y al final se pacta."}, {"t": "choice", "bloom": "Evalúa", "q": "¿Qué cartel convencerá mejor a la clase?", "hint": "Debe leerse de lejos y decir algo concreto.", "opts": [{"x": "Nombre, logo, lema corto y una idea del programa", "ok": true, "why": "Es claro, se ve de lejos y dice algo concreto."}, {"x": "Solo dice «Vota a los mejores»", "ok": false, "why": "No dice qué proponen ni cómo se llama el partido."}, {"x": "Un cartel que se ríe de otro partido", "ok": false, "why": "En campaña se propone, no se insulta."}, {"x": "Un cartel con un texto larguísimo en letra pequeña", "ok": false, "why": "Nadie lo leerá desde lejos."}]}, {"t": "multi", "bloom": "Analiza", "q": "En el debate, marca lo que SÍ está bien hacer.", "hint": "Hay tres correctas: explicar, preguntar y esperar el turno.", "opts": [{"x": "Explicar con claridad tu propuesta", "ok": true, "why": "Ese es el objetivo del debate."}, {"x": "Preguntar «¿cómo lo haréis?» a otro partido", "ok": true, "why": "Las preguntas hacen pensar a todos."}, {"x": "Esperar tu turno para hablar", "ok": true, "why": "Sin turnos no se entiende nada."}, {"x": "Decir que otro candidato es tonto", "ok": false, "why": "Se critica la propuesta, nunca a la persona."}, {"x": "Interrumpir cuando no estás de acuerdo", "ok": false, "why": "Espera tu turno y responde con respeto."}], "ok": "En el debate se explican ideas y se critican propuestas, no personas."}, {"t": "choice", "bloom": "Evalúa", "q": "La víspera de votar no hay campaña (jornada de reflexión). ¿Por qué?", "hint": "Es un día para pensar sin presiones.", "opts": [{"x": "Para que cada persona pueda pensar con tranquilidad su voto", "ok": true, "why": "Sin discursos ni carteles, cada uno decide con calma."}, {"x": "Porque los candidatos están cansados", "ok": false, "why": "No se trata de cansancio: se trata de decidir sin presión."}, {"x": "Para que los votos ya estén contados", "ok": false, "why": "Los votos se cuentan después de votar."}, {"x": "Porque ya no existen los partidos", "ok": false, "why": "Los partidos siguen: solo se pausa la campaña."}]}]};
+(function(){
+'use strict';
+var G=GAME,steps=G.steps,N=steps.length;
+function $(i){return document.getElementById(i)}
+function h(t,a,x){var e=document.createElement(t);if(a)for(var k in a)e.setAttribute(k,a[k]);if(x!=null)e.innerHTML=x;return e}
+function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t}return a}
+function mmss(s){return Math.floor(s/60)+':'+('0'+(s%60)).slice(-2)}
+var P={big:false,timer:true};
+try{var sv=JSON.parse(localStorage.getItem('siurotJuegos')||'{}');if(sv.big)P.big=true;if(sv.timer===false)P.timer=false}catch(e){}
+function savePrefs(){try{localStorage.setItem('siurotJuegos',JSON.stringify(P))}catch(e){}}
+var S={i:0,err:[],help:[],t0:0,ti:null,screen:'start',locked:false};
+
+/* ---------- modal propio ---------- */
+function modal(title,node,btns){
+  var o=h('div',{class:'ovl'}),m=h('div',{class:'mdl',role:'dialog','aria-modal':'true'});
+  m.appendChild(h('h3',null,title));if(typeof node==='string')m.appendChild(h('div',null,node));else if(node)m.appendChild(node);
+  var b=h('div',{class:'btns'});
+  function close(){o.remove();document.removeEventListener('keydown',kd)}
+  function kd(e){if(e.key==='Escape')close()}
+  btns.forEach(function(x){var bt=h('button',{class:'btn '+(x.c||'')},x.l);bt.onclick=function(){close();if(x.f)x.f()};b.appendChild(bt)});
+  m.appendChild(b);o.appendChild(m);document.addEventListener('keydown',kd);document.body.appendChild(o);
+  var f=m.querySelector('button');if(f)f.focus();
+}
+
+/* ---------- ajustes ---------- */
+function applyPrefs(){document.documentElement.classList.toggle('big',P.big);$('bFs').setAttribute('aria-pressed',String(P.big));$('bTm').setAttribute('aria-pressed',String(P.timer));$('timer').style.display=P.timer&&S.screen==='play'?'inline':'none'}
+$('bFs').onclick=function(){P.big=!P.big;savePrefs();applyPrefs()};
+$('bTm').onclick=function(){P.timer=!P.timer;savePrefs();applyPrefs()};
+
+/* ---------- pantallas ---------- */
+function view(v){S.screen=v;['Start','Play','End'].forEach(function(n){$('v'+n).classList.toggle('on',n.toLowerCase()===v)});applyPrefs();window.scrollTo(0,0)}
+function startScreen(){
+  $('gT').textContent=G.title;$('gS').textContent=G.sub;
+  $('gM').innerHTML='<span class="chip">📅 Día '+G.day+'</span><span class="chip">⏱ ≈ '+G.mins+' min</span><span class="chip">🧩 '+N+' retos</span><span class="chip or">'+G.bloom+'</span>';
+  $('gH').innerHTML='<b>Qué trabajas:</b> '+G.what+'<br><b>Ayudas (no restan puntos):</b> 💡 Pista y 📄 Chuleta en cada reto, letra grande y cronómetro oculto arriba.<br><b>Puntuación:</b> 100 − errores × 100 ÷ '+N+'. Un reto con fallo cuenta como un error, aunque luego lo arregles. No hay ranking.';
+  view('start');
+}
+$('bGo').onclick=function(){S.i=0;S.err=[];S.help=[];S.t0=Date.now();clearInterval(S.ti);S.ti=setInterval(tick,500);try{history.pushState({s:'play'},'')}catch(e){}view('play');renderStep()};
+$('bAgain').onclick=function(){clearInterval(S.ti);$('bGo').onclick()};
+function tick(){$('timer').textContent=mmss(Math.floor((Date.now()-S.t0)/1000))}
+
+/* ---------- botón Atrás: migas de pan ---------- */
+window.addEventListener('popstate',function(){
+  if(S.screen==='play'){
+    try{history.pushState({s:'play'},'')}catch(e){}
+    modal('¿Salir del juego?','<p>Si sales ahora, se pierde lo que llevas.</p>',[{l:'Seguir jugando',c:'sec'},{l:'Salir al inicio',f:function(){clearInterval(S.ti);startScreen()}}]);
+  }else if(S.screen==='end'){startScreen()}
+});
+
+/* ---------- reto ---------- */
+var C={};/* contexto del reto actual */
+function renderStep(){
+  var s=steps[S.i];S.locked=false;
+  $('pStep').textContent='Reto '+(S.i+1)+' de '+N;$('pBloom').textContent='Bloom: '+s.bloom;
+  $('pBar').style.width=(S.i/N*100)+'%';
+  $('pQ').innerHTML=s.q||'';$('pVis').innerHTML='';$('pBody').innerHTML='';
+  var fb=$('pFb');fb.className='fb';fb.innerHTML='';
+  $('bNext').style.display='none';$('bCheck').style.display=(s.t==='choice')?'none':'inline-block';$('bCheck').disabled=false;
+  $('bHint').disabled=!s.hint;
+  if(s.vis)$('pVis').appendChild(renderVis(s.vis));
+  C={fail:function(m){S.err[S.i]=true;fbShow('bad','❌ '+m)},
+     pass:function(m){S.locked=true;fbShow('good','✅ '+m);$('bCheck').style.display='none';$('bNext').style.display='inline-block';$('bNext').textContent=(S.i===N-1)?'Ver resultado ▶':'Siguiente ▶';$('bNext').focus()},
+     info:function(m){fbShow('hint',m)},check:null};
+  R[s.t](s,$('pBody'));
+}
+function fbShow(cls,html){var f=$('pFb');f.className='fb '+cls;f.innerHTML=html}
+$('bCheck').onclick=function(){if(C.check&&!S.locked)C.check()};
+$('bNext').onclick=function(){if(S.i<N-1){S.i++;renderStep();window.scrollTo(0,0)}else finish()};
+$('bHint').onclick=function(){var s=steps[S.i];S.help[S.i]=true;var f=$('pFb');if(S.locked)return;fbShow('hint','💡 '+s.hint)};
+$('bCheat').onclick=function(){S.help[S.i]=true;modal('📄 Chuleta',G.cheat,[{l:'Cerrar',c:'sec'}])};
+document.addEventListener('keydown',function(e){if(e.key==='Enter'&&S.screen==='play'&&$('bNext').style.display!=='none'&&document.activeElement.tagName!=='BUTTON'){$('bNext').click()}});
+
+/* ---------- imágenes (gráficas) ---------- */
+function renderVis(v){
+  var d=h('div',{class:'vis'});
+  if(v.type==='bars'){
+    var W=520,H=240,L=36,B=34,T=14,pw=W-L-10,ph=H-T-B,n=v.bars.length,gap=pw/n,bw=Math.min(70,gap*.6),sv='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+(v.alt||'Gráfica de barras')+'">';
+    for(var g=0;g<=v.max;g+=v.step||5){var y=T+ph-ph*g/v.max;sv+='<line x1="'+L+'" x2="'+(W-10)+'" y1="'+y+'" y2="'+y+'" stroke="#dde3f2"/><text x="'+(L-6)+'" y="'+(y+4)+'" text-anchor="end" font-size="12" fill="#556">'+g+'</text>'}
+    v.bars.forEach(function(b,i){var hh=ph*b.v/v.max,x=L+gap*i+(gap-bw)/2,y=T+ph-hh;sv+='<rect x="'+x+'" y="'+y+'" width="'+bw+'" height="'+hh+'" fill="'+b.c+'" stroke="#0006" stroke-width="1.5" rx="3"/><text x="'+(x+bw/2)+'" y="'+(H-12)+'" text-anchor="middle" font-size="13" fill="#222">'+b.l+'</text>'});
+    if(v.line){var yl=T+ph-ph*v.line.v/v.max;sv+='<line x1="'+L+'" x2="'+(W-10)+'" y1="'+yl+'" y2="'+yl+'" stroke="#E8770E" stroke-width="2.5" stroke-dasharray="7 5"/><text x="'+(W-12)+'" y="'+(yl-5)+'" text-anchor="end" font-size="12" font-weight="700" fill="#E8770E">'+v.line.t+'</text>'}
+    sv+='<line x1="'+L+'" x2="'+L+'" y1="'+T+'" y2="'+(T+ph)+'" stroke="#556"/><line x1="'+L+'" x2="'+(W-10)+'" y1="'+(T+ph)+'" y2="'+(T+ph)+'" stroke="#556"/></svg>';
+    d.innerHTML=sv;
+  }else if(v.type==='hemi'){
+    var tot=v.parts.reduce(function(a,p){return a+p.v},0),R=tot<=10?1:(tot<=24?3:4),cx=300,cy=228,rin=100,rout=210,radii=[],i;
+    for(i=0;i<R;i++)radii.push(R===1?155:rin+(rout-rin)*i/(R-1));
+    var sum=radii.reduce(function(a,b){return a+b},0),left=tot,cnt=[];
+    for(i=0;i<R;i++){var q=i===R-1?left:Math.round(tot*radii[i]/sum);cnt.push(q);left-=q}
+    var seats=[];for(i=0;i<R;i++)for(var k=0;k<cnt[i];k++)seats.push({th:cnt[i]===1?Math.PI/2:Math.PI-Math.PI*k/(cnt[i]-1),r:radii[i]});
+    seats.sort(function(a,b){return b.th-a.th||a.r-b.r});
+    var ord=[];v.parts.forEach(function(p){for(var j=0;j<p.v;j++)ord.push(p)});
+    var gp=R>1?(rout-rin)/(R-1):60,ma=1e9;for(i=0;i<R;i++)if(cnt[i]>1)ma=Math.min(ma,Math.PI*radii[i]/(cnt[i]-1));
+    var rad=Math.max(8,Math.min(gp*.4,ma*.42,20));
+    var s2='<svg viewBox="0 0 600 262" role="img" aria-label="'+(v.alt||'Hemiciclo')+'">';
+    seats.forEach(function(st,ix){s2+='<circle cx="'+(cx+st.r*Math.cos(st.th)).toFixed(1)+'" cy="'+(cy-st.r*Math.sin(st.th)).toFixed(1)+'" r="'+rad.toFixed(1)+'" fill="'+ord[ix].c+'" stroke="#0006" stroke-width="1.5"/>'});
+    s2+='<text x="'+cx+'" y="'+(cy-20)+'" text-anchor="middle" font-size="34" font-weight="800" fill="#1a3a5f">'+tot+'</text><text x="'+cx+'" y="'+(cy+2)+'" text-anchor="middle" font-size="14" fill="#556">escaños</text></svg>';
+    d.innerHTML=s2;
+  }
+  if(v.cap)d.appendChild(h('div',{style:'text-align:center;font-size:.9rem;color:#334;margin-top:.2rem'},v.cap));
+  return d;
+}
+
+/* ---------- tipos de reto ---------- */
+var R={};
+
+R.choice=function(s,body){
+  var box=h('div',{class:'opts'});
+  shuffle(s.opts.map(function(o,k){return{o:o,k:k}})).forEach(function(x){
+    var b=h('button',{class:'opt','data-k':x.k,'data-ok':x.o.ok?'1':'0'},x.o.x);
+    b.onclick=function(){
+      if(S.locked||b.disabled)return;
+      if(x.o.ok){b.classList.add('good');[].forEach.call(box.children,function(c){c.disabled=true});C.pass((x.o.why?x.o.why+' ':'')+(s.ok||''))}
+      else{b.classList.add('bad');b.disabled=true;C.fail(x.o.why||'Esa no es.')}
+    };box.appendChild(b)});
+  body.appendChild(box);
+};
+
+R.multi=function(s,body){
+  var box=h('div',{class:'opts'}),els=[];
+  shuffle(s.opts.map(function(o,k){return{o:o,k:k}})).forEach(function(x){
+    var b=h('button',{class:'opt','data-k':x.k,'data-ok':x.o.ok?'1':'0','aria-pressed':'false'},x.o.x);
+    b.onclick=function(){if(S.locked)return;b.classList.remove('good','bad');b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')==='true'?'false':'true')};
+    box.appendChild(b);els.push({b:b,o:x.o})});
+  body.appendChild(box);
+  C.check=function(){
+    var any=els.some(function(e){return e.b.getAttribute('aria-pressed')==='true'});
+    if(!any){C.info('Marca al menos una opción.');return}
+    var wrong=[];els.forEach(function(e){var on=e.b.getAttribute('aria-pressed')==='true';e.b.classList.remove('good','bad');if(on!==!!e.o.ok){wrong.push(e);e.b.classList.add('bad')}else if(on)e.b.classList.add('good')});
+    if(!wrong.length){els.forEach(function(e){e.b.disabled=true});C.pass((s.ok||'¡Todas bien!'))}
+    else C.fail('Revisa estas ('+wrong.length+'): <ul>'+wrong.map(function(e){return'<li><b>«'+e.o.x+'»</b> '+(e.o.ok?'sí era correcta: ':'no es correcta: ')+(e.o.why||'')+'</li>'}).join('')+'</ul>');
+  };
+};
+
+R.match=function(s,body){
+  var n=s.pairs.length,pr=[],selL=null,locked=[],bad=[];
+  for(var i=0;i<n;i++)pr[i]=-1;
+  var ord=shuffle(s.pairs.map(function(p,k){return k}));
+  var cols=h('div',{class:'cols'}),cl=h('div',{class:'opts'}),cr=h('div',{class:'opts'}),L=[],Rr=[];
+  s.pairs.forEach(function(p,k){var b=h('button',{class:'mi','data-k':k},p[0]);L[k]=b;cl.appendChild(b)});
+  ord.forEach(function(k){var b=h('button',{class:'mi','data-k':k},s.pairs[k][1]);Rr[k]=b;cr.appendChild(b)});
+  cols.appendChild(cl);cols.appendChild(cr);body.appendChild(cols);
+  function paint(){for(var k=0;k<n;k++){L[k].removeAttribute('data-c');Rr[k].removeAttribute('data-c');L[k].classList.toggle('sel',selL===k)}
+    var col=0;for(var k2=0;k2<n;k2++)if(pr[k2]>-1){L[k2].setAttribute('data-c',col%6);Rr[pr[k2]].setAttribute('data-c',col%6);col++}
+    for(var m=0;m<n;m++){L[m].classList.toggle('ok',locked[m]===true);var w=pr.indexOf(m);Rr[m].classList.toggle('ok',w>-1&&locked[w]===true)}
+  }
+  function clearBad(){bad.forEach(function(k){if(!locked[k]){pr[k]=-1}});bad=[];for(var k=0;k<n;k++){L[k].classList.remove('bad');Rr[k].classList.remove('bad')}}
+  L.forEach(function(b,k){b.onclick=function(){if(S.locked||locked[k])return;clearBad();if(pr[k]>-1){pr[k]=-1;selL=null}else selL=(selL===k?null:k);paint()}});
+  Rr.forEach(function(b,k){b.onclick=function(){if(S.locked)return;clearBad();var who=pr.indexOf(k);if(who>-1){if(locked[who])return;pr[who]=-1}else if(selL!==null){pr[selL]=k;selL=null}paint()}});
+  C.check=function(){
+    clearBad();
+    if(pr.some(function(v){return v<0})){C.info('Une todas: toca una de la izquierda y luego la que le corresponde de la derecha.');return}
+    var w=[];for(var k=0;k<n;k++){if(pr[k]===k){locked[k]=true}else{w.push(k);bad.push(k)}}
+    if(!w.length){paint();C.pass(s.ok||'¡Todas unidas correctamente!');return}
+    w.forEach(function(k){L[k].classList.add('bad');Rr[pr[k]].classList.add('bad');L[k].removeAttribute('data-c');Rr[pr[k]].removeAttribute('data-c')});
+    paint();w.forEach(function(k){L[k].classList.add('bad');Rr[pr[k]].classList.add('bad')});
+    C.fail(w.length+(w.length===1?' pareja no encaja':' parejas no encajan')+' (en rojo). Toca cualquier ficha para deshacerlas y vuelve a unir: <ul>'+w.map(function(k){return'<li>«'+s.pairs[k][0]+'» no es «'+s.pairs[pr[k]][1]+'».</li>'}).join('')+'</ul>');
+  };
+};
+
+R.sort=function(s,body){
+  var n=s.items.length,where=[],sel=null,locked=[],bad=[];
+  for(var i=0;i<n;i++)where[i]=-1;
+  var pool=h('div',{class:'pool'}),boxes=h('div',{class:'boxes'}),bxs=[],its=[];
+  var order=shuffle(s.items.map(function(x,k){return k}));
+  order.forEach(function(k){var b=h('button',{class:'it','data-k':k,draggable:'true'},s.items[k].x);its[k]=b;
+    b.onclick=function(e){e.stopPropagation();if(S.locked)return;if(locked[k]&&sel===null)return;clearBad();if(sel!==null&&sel!==k&&where[k]>=0){where[sel]=where[k];sel=null}else if(locked[k]){return}else sel=(sel===k?null:k);paint()};
+    b.ondragstart=function(e){if(locked[k]){e.preventDefault();return}sel=k;try{e.dataTransfer.setData('text/plain',String(k))}catch(x){}};});
+  s.boxes.forEach(function(t,bi){var bx=h('div',{class:'bx','data-b':bi,role:'button',tabindex:'0'});bx.appendChild(h('h4',null,t));bx.appendChild(h('div',{class:'in'}));bxs[bi]=bx;boxes.appendChild(bx);
+    function drop(){if(S.locked||sel===null)return;clearBad();where[sel]=bi;sel=null;paint()}
+    bx.onclick=drop;bx.onkeydown=function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();drop()}};
+    bx.ondragover=function(e){e.preventDefault();bx.classList.add('over')};bx.ondragleave=function(){bx.classList.remove('over')};
+    bx.ondrop=function(e){e.preventDefault();bx.classList.remove('over');drop()};});
+  pool.onclick=function(e){if(e.target!==pool)return;if(S.locked||sel===null||locked[sel])return;clearBad();where[sel]=-1;sel=null;paint()};
+  pool.ondragover=function(e){e.preventDefault()};pool.ondrop=function(e){e.preventDefault();if(sel!==null&&!locked[sel]){clearBad();where[sel]=-1;sel=null;paint()}};
+  body.appendChild(h('p',{style:'margin-bottom:.4rem;font-size:.92rem;color:#445'},'Toca una ficha y luego la caja donde va (o arrástrala). Tócala otra vez para cambiarla.'));
+  body.appendChild(pool);body.appendChild(boxes);
+  function paint(){pool.innerHTML='';bxs.forEach(function(b){b.querySelector('.in').innerHTML=''});
+    order.forEach(function(k){its[k].classList.toggle('sel',sel===k);its[k].classList.toggle('ok',locked[k]===true);its[k].draggable=!locked[k];(where[k]<0?pool:bxs[where[k]].querySelector('.in')).appendChild(its[k])});
+    if(!pool.children.length)pool.innerHTML='<span style="color:#778;font-size:.9rem">Ya no quedan fichas por colocar.</span>'}
+  function clearBad(){if(!bad.length)return;bad.forEach(function(k){where[k]=-1;its[k].classList.remove('bad')});bad=[];paint()}
+  paint();
+  C.check=function(){
+    clearBad();
+    if(where.some(function(v){return v<0})){C.info('Faltan fichas por colocar en una caja.');return}
+    var w=[];for(var k=0;k<n;k++){if(where[k]===s.items[k].b)locked[k]=true;else w.push(k)}
+    if(!w.length){paint();C.pass(s.ok||'¡Todas en su caja!');return}
+    bad=w;paint();w.forEach(function(k){its[k].classList.add('bad')});
+    C.fail(w.length+(w.length===1?' ficha está':' fichas están')+' mal (en rojo; volverán arriba al tocar). <ul>'+w.map(function(k){return'<li><b>«'+s.items[k].x+'»</b>: '+(s.items[k].why||'no va en esa caja.')+'</li>'}).join('')+'</ul>');
+  };
+};
+
+R.order=function(s,body){
+  var n=s.items.length,cur;
+  do{cur=shuffle(s.items.map(function(x,k){return k}))}while(cur.every(function(v,i){return v===i}));
+  var ol=h('div',{class:'ol'});body.appendChild(h('p',{style:'margin-bottom:.4rem;font-size:.92rem;color:#445'},'Usa ▲ y ▼ (o arrastra) para poner los pasos en orden.'));body.appendChild(ol);
+  var dragFrom=null;
+  function paint(marks){ol.innerHTML='';cur.forEach(function(k,pos){
+    var r=h('div',{class:'orw'+(marks?(marks[pos]?' good':' bad'):''),draggable:'true','data-k':k});
+    r.appendChild(h('span',{class:'n'},String(pos+1)));r.appendChild(h('span',{class:'t'},s.items[k]));
+    var up=h('button',{'aria-label':'Subir',class:'up'},'▲'),dn=h('button',{'aria-label':'Bajar',class:'dn'},'▼');up.disabled=pos===0;dn.disabled=pos===n-1;
+    up.onclick=function(){if(S.locked)return;var t=cur[pos];cur[pos]=cur[pos-1];cur[pos-1]=t;paint()};
+    dn.onclick=function(){if(S.locked)return;var t=cur[pos];cur[pos]=cur[pos+1];cur[pos+1]=t;paint()};
+    r.appendChild(up);r.appendChild(dn);
+    r.ondragstart=function(){dragFrom=pos};r.ondragover=function(e){e.preventDefault()};
+    r.ondrop=function(e){e.preventDefault();if(dragFrom===null||S.locked)return;var m=cur.splice(dragFrom,1)[0];cur.splice(pos,0,m);dragFrom=null;paint()};
+    ol.appendChild(r)})}
+  paint();
+  C.check=function(){
+    var m=cur.map(function(k,pos){return k===pos}),w=m.filter(function(x){return!x}).length;
+    if(!w){paint(m);[].forEach.call(ol.querySelectorAll('button'),function(b){b.disabled=true});C.pass((s.ok||'¡Orden correcto!'))}
+    else{paint(m);C.fail((w===1?'1 paso está':'Hay '+w+' pasos')+' fuera de su sitio (en rojo). Piensa qué tiene que pasar antes de cada uno.')}
+  };
+};
+
+R.fill=function(s,body){
+  var nb=s.blanks.length,val=[],sel=0,bad=[],parts=s.text.split(/\{(\d+)\}/);
+  for(var i=0;i<nb;i++)val[i]=null;
+  var p=h('div',{class:'fill'}),bl=[];
+  parts.forEach(function(t,ix){if(ix%2===0){p.appendChild(document.createTextNode(t))}else{var k=+t,b=h('button',{class:'blank','data-i':k,'aria-label':'Hueco '+(k+1)});bl[k]=b;
+    b.onclick=function(){if(S.locked)return;clearBad();if(val[k]!==null){val[k]=null}sel=k;paint()};p.appendChild(b)}});
+  var bank=h('div',{class:'bank'}),ws=[];
+  shuffle(s.bank).forEach(function(w){var b=h('button',{class:'w','data-w':w},w);ws.push(b);
+    b.onclick=function(){if(S.locked||b.disabled)return;clearBad();var t=(val[sel]===null)?sel:val.indexOf(null);if(t<0)return;val[t]=w;var nx=val.indexOf(null);sel=nx<0?t:nx;paint()};bank.appendChild(b)});
+  body.appendChild(p);body.appendChild(h('p',{style:'margin-bottom:.4rem;font-size:.92rem;color:#445'},'Toca una palabra para ponerla en el hueco marcado. Toca un hueco lleno para vaciarlo.'));body.appendChild(bank);
+  function paint(){bl.forEach(function(b,k){b.textContent=val[k]===null?'…':val[k];b.classList.toggle('sel',sel===k&&val[k]===null)});ws.forEach(function(b){var ix=val.indexOf(b.getAttribute('data-w'));b.disabled=ix>-1&&bad.indexOf(ix)<0})}
+  function clearBad(){if(!bad.length)return;bad.forEach(function(k){val[k]=null;bl[k].classList.remove('bad')});bad=[];sel=val.indexOf(null);paint()}
+  paint();
+  C.check=function(){
+    clearBad();
+    if(val.indexOf(null)>-1){C.info('Faltan huecos por rellenar.');return}
+    var w=[];val.forEach(function(v,k){if(v===s.blanks[k]){bl[k].classList.add('ok')}else w.push(k)});
+    if(!w.length){C.pass(s.ok||'¡Frase completa y correcta!');return}
+    bad=w;paint();w.forEach(function(k){bl[k].classList.add('bad')});
+    C.fail('Hay '+w.length+(w.length===1?' hueco mal':' huecos mal')+' (en rojo; se vaciarán al tocar). <ul>'+w.map(function(k){return'<li>«'+val[k]+'»: '+((s.why&&s.why[val[k]])||'no encaja en esa frase.')+'</li>'}).join('')+'</ul>');
+  };
+};
+
+R.num=function(s,body){
+  var row=h('div',{class:'numrow'}),inp=h('input',{type:'text',inputmode:'decimal',autocomplete:'off','aria-label':'Tu respuesta'});
+  row.appendChild(inp);if(s.unit)row.appendChild(h('span',null,s.unit));body.appendChild(row);
+  inp.addEventListener('keydown',function(e){if(e.key==='Enter'&&!S.locked){e.preventDefault();C.check()}});
+  setTimeout(function(){try{inp.focus()}catch(e){}},50);
+  C.check=function(){
+    var raw=inp.value.trim().replace(',','.');if(raw===''||isNaN(parseFloat(raw))){C.info('Escribe un número.');return}
+    var v=parseFloat(raw);
+    if(s.ans.some(function(a){return Math.abs(a-v)<1e-9})){inp.disabled=true;C.pass((s.ok||'¡Correcto!'))}
+    else{var key=String(v);C.fail((s.wrong&&s.wrong[key])||s.generic||'No es ese número. Repasa el cálculo.')}
+  };
+};
+
+/* ---------- final ---------- */
+function finish(){
+  clearInterval(S.ti);
+  var errs=0;for(var i=0;i<N;i++)if(S.err[i])errs++;
+  var sc=Math.max(0,Math.round(100-errs*100/N)),secs=Math.floor((Date.now()-S.t0)/1000),hp=S.help.filter(Boolean).length;
+  try{history.pushState({s:'end'},'')}catch(e){}
+  $('eScore').textContent=sc+'/100';
+  $('eMsg').textContent=sc===100?'¡Perfecto! Has acertado todo a la primera.':(sc>=75?'¡Muy bien! Te quedan pocos detalles por pulir.':(sc>=50?'Vas por buen camino. Repasa la chuleta y vuelve a intentarlo.':'No pasa nada: lee la chuleta y repite el juego. Cada intento es aprender.'));
+  $('eMeta').innerHTML='<span class="chip">Errores: '+errs+' de '+N+'</span><span class="chip">Tiempo: '+mmss(secs)+'</span><span class="chip">Ayudas usadas: '+hp+' (no restan)</span>';
+  $('eRec').innerHTML=steps.map(function(s,i){return'<li><b>'+(S.err[i]?'✗':'✓')+'</b><span>Reto '+(i+1)+' · '+s.bloom+(S.err[i]?' · para repasar':'')+'</span></li>'}).join('');
+  $('eKey').innerHTML='<b>Para recordar:</b> '+G.cheat;
+  view('end');
+}
+
+/* ---------- arranque ---------- */
+try{history.replaceState({s:'start'},'')}catch(e){}
+startScreen();
+})();
+</script>
+</body>
+</html>

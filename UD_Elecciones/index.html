@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Noche electoral</title>
+<style>
+:root{--blue:#1F4E79;--lblue:#DCE9F5;--orange:#E8770E;--lorange:#FDEBD8;--grey:#5b6573;--line:#c9d3de;--bg:#f4f7fb;--fs:1}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{font-size:calc(16px*var(--fs))}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:#1b2430;min-height:100vh;display:flex;flex-direction:column}
+body.big{--fs:1.25}
+header{background:var(--blue);color:#fff;padding:.6rem 1rem;display:flex;align-items:center;gap:.6rem;flex-wrap:wrap}
+header h1{font-size:1.25rem;margin:0;flex:1}
+header button{background:rgba(255,255,255,.15);color:#fff;border:1px solid rgba(255,255,255,.5)}
+main{flex:1;padding:1rem;max-width:1100px;width:100%;margin:0 auto}
+footer{text-align:center;color:var(--grey);font-size:.8rem;padding:.8rem}
+button{font:inherit;border-radius:.6rem;border:2px solid var(--blue);background:#fff;color:var(--blue);padding:.55rem .9rem;cursor:pointer;min-height:44px;font-weight:600}
+button:hover{background:var(--lblue)}
+button:disabled{opacity:.4;cursor:default}
+button.primary{background:var(--blue);color:#fff}
+button.primary:hover{background:#173d5f}
+button.warn{border-color:#b3261e;color:#b3261e}
+button:focus-visible,input:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
+.screen{display:none}.screen.on{display:block}
+.card{overflow-x:auto;background:#fff;border:1px solid var(--line);border-radius:.9rem;padding:1rem;margin-bottom:1rem}
+h2{margin:.1rem 0 .6rem;color:var(--blue);font-size:1.2rem}
+input[type=text],input[type=number]{font:inherit;padding:.55rem .7rem;border:2px solid var(--line);border-radius:.5rem;width:100%;min-height:44px}
+label{font-weight:600;display:block;margin:.5rem 0 .25rem}
+.home{max-width:560px;margin:2rem auto;text-align:center}
+.home .big{font-size:3rem}
+.row{display:flex;gap:.6rem;flex-wrap:wrap;align-items:center}
+.bar{display:flex;gap:.5rem;flex-wrap:wrap;margin-bottom:1rem;align-items:center}
+.bar .sp{flex:1}
+.status{font-weight:700;padding:.4rem .8rem;border-radius:2rem;background:var(--lblue);color:var(--blue)}
+.status.ok{background:#d9f2e1;color:#14663a}.status.over{background:#fde0de;color:#b3261e}
+.parties{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:.9rem}
+.party{border-radius:1rem;padding:.8rem;color:var(--tc);background:var(--c);display:flex;flex-direction:column;gap:.5rem;box-shadow:0 2px 6px rgba(0,0,0,.18)}
+.party .top{display:flex;align-items:center;gap:.5rem}
+.party .name{font-weight:800;font-size:1.1rem;flex:1;overflow-wrap:anywhere}
+.party .edit{background:rgba(255,255,255,.9);color:#1b2430;border-color:transparent;min-height:40px;padding:.3rem .6rem}
+.party .num{font-size:3.6rem;font-weight:900;text-align:center;line-height:1;cursor:pointer;user-select:none;padding:.4rem 0;border-radius:.7rem;background:rgba(255,255,255,.16)}
+.party .num small{display:block;font-size:.8rem;font-weight:600;opacity:.9}
+.party .ctl{display:flex;gap:.5rem}
+.party .ctl button{flex:1;min-height:56px;font-size:1.5rem;background:#fff;color:#1b2430;border-color:transparent}
+.party .ctl button.plus{flex:2.2;background:#fff}
+.palette{display:flex;flex-wrap:wrap;gap:.5rem;margin:.3rem 0}
+.sw{width:44px;height:44px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 2px #888;cursor:pointer;padding:0;min-height:44px}
+.sw[aria-pressed=true]{box-shadow:0 0 0 4px #000}
+.sw:disabled{opacity:.25;cursor:not-allowed}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+@media(max-width:760px){th,td{padding:.35rem .3rem;font-size:.88rem}.card{padding:.8rem}.grid2{grid-template-columns:1fr}.party .num{font-size:3rem}}
+table{border-collapse:collapse;width:100%}
+th,td{border:1px solid var(--line);padding:.45rem .6rem;text-align:center}
+th{background:var(--blue);color:#fff}
+td.l{text-align:left}
+.dot{display:inline-block;width:1rem;height:1rem;border-radius:50%;margin-right:.4rem;vertical-align:-2px;border:1px solid #0004}
+.chip{display:inline-block;padding:.2rem .6rem;border-radius:2rem;margin:.15rem;font-weight:700}
+svg{width:100%;height:auto;display:block}
+.note{background:var(--lorange);border:1px solid var(--orange);border-radius:.6rem;padding:.6rem .8rem;margin:.6rem 0}
+.overlay{position:fixed;inset:0;background:rgba(10,20,40,.55);display:flex;align-items:center;justify-content:center;padding:1rem;z-index:20}
+.modal{background:#fff;border-radius:1rem;padding:1.1rem;max-width:460px;width:100%;max-height:92vh;overflow:auto}
+.modal h3{margin:0 0 .5rem;color:var(--blue)}
+.modal .btns{display:flex;gap:.5rem;justify-content:flex-end;margin-top:.9rem;flex-wrap:wrap}
+.toast{position:fixed;bottom:1rem;left:50%;transform:translateX(-50%);background:#1b2430;color:#fff;padding:.6rem 1rem;border-radius:2rem;z-index:30;max-width:90vw}
+</style>
+</head>
+<body>
+<header>
+  <h1>🗳️ Noche electoral</h1>
+  <button id="bBig" aria-pressed="false" title="Letra grande">Letra grande</button>
+</header>
+<main>
+
+<section id="s-home" class="screen">
+  <div class="home card">
+    <div class="big">🗳️</div>
+    <h2>Noche electoral</h2>
+    <p>Cuenta los votos, mira el reparto de escaños, la gráfica y las mayorías.</p>
+    <label for="censo">¿Cuántos votantes hay (escaños)?</label>
+    <input type="number" id="censo" min="3" max="60" value="23" inputmode="numeric">
+    <div class="row" style="justify-content:center;margin-top:1rem">
+      <button class="primary" id="bStart">Empezar el recuento</button>
+    </div>
+    <div class="row" style="justify-content:center;margin-top:.6rem">
+      <button id="bContinue" style="display:none">Continuar donde lo dejé</button>
+    </div>
+  </div>
+</section>
+
+<section id="s-count" class="screen">
+  <div class="bar">
+    <button id="bUndo">↶ Deshacer</button>
+    <button id="bAdd">＋ Partido</button>
+    <span class="sp"></span>
+    <span class="status" id="status"></span>
+    <button class="primary" id="bResults">Ver resultados</button>
+  </div>
+  <div class="parties" id="parties"></div>
+  <p class="note">Toca el número grande para sumar un voto. Con ＋/− también. Para corregir de golpe, pulsa ✏️.</p>
+</section>
+
+<section id="s-res" class="screen">
+  <div class="bar">
+    <button id="bBack">← Volver al recuento</button>
+    <span class="sp"></span>
+    <button id="bPrint">Imprimir</button>
+  </div>
+  <div class="card"><h2>Escaños en el hemiciclo</h2><div id="hemi"></div><div id="legend" style="text-align:center"></div></div>
+  <div class="grid2">
+    <div class="card"><h2>Gráfica de votos</h2><div id="chart"></div></div>
+    <div class="card"><h2>Tabla de resultados</h2><div id="table"></div></div>
+  </div>
+  <div class="card"><h2>Mayorías</h2><div id="majs"></div></div>
+  <div class="card"><h2>Coaliciones posibles</h2><div id="coal"></div></div>
+</section>
+
+</main>
+<footer>Creado por Manuel J. Ventura</footer>
+
+<script>
+(function(){
+'use strict';
+var COLORS=[['Rojo','#D32F2F'],['Naranja','#EF6C00'],['Amarillo','#F9C80E'],['Verde','#2E8B57'],['Turquesa','#00A5A8'],['Azul','#1565C0'],['Morado','#7B2CBF'],['Rosa','#E8579A']];
+var KEY='nocheElectoral.v1';
+var S={censo:23,parties:[],hist:[],nid:1};
+var screen='home';
+
+/* ---------- utilidades ---------- */
+function $(id){return document.getElementById(id)}
+function el(t,a,h){var e=document.createElement(t);if(a)for(var k in a)e.setAttribute(k,a[k]);if(h!=null)e.innerHTML=h;return e}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function lum(h){var r=parseInt(h.substr(1,2),16),g=parseInt(h.substr(3,2),16),b=parseInt(h.substr(5,2),16);return(0.299*r+0.587*g+0.114*b)/255}
+function tc(h){return lum(h)>0.62?'#1b2430':'#fff'}
+function save(){try{localStorage.setItem(KEY,JSON.stringify({censo:S.censo,parties:S.parties,nid:S.nid}))}catch(e){}}
+function load(){try{var d=JSON.parse(localStorage.getItem(KEY));if(d&&d.parties&&d.parties.length){return d}}catch(e){}return null}
+function total(){return S.parties.reduce(function(a,p){return a+p.votes},0)}
+function majority(){return Math.floor(S.censo/2)+1}
+function toast(m){var t=el('div',{class:'toast',role:'status'},esc(m));document.body.appendChild(t);setTimeout(function(){t.remove()},2200)}
+function snap(){S.hist.push(JSON.stringify(S.parties));if(S.hist.length>200)S.hist.shift()}
+
+/* ---------- modales propios ---------- */
+function modal(title,bodyNode,buttons){
+  var ov=el('div',{class:'overlay'});var m=el('div',{class:'modal',role:'dialog','aria-modal':'true'});
+  m.appendChild(el('h3',null,esc(title)));if(bodyNode)m.appendChild(bodyNode);
+  var bt=el('div',{class:'btns'});
+  function close(){ov.remove();document.removeEventListener('keydown',onk)}
+  function onk(e){if(e.key==='Escape')close()}
+  buttons.forEach(function(b){var x=el('button',{class:b.cls||''},esc(b.label));x.onclick=function(){if(!b.fn||b.fn()!==false)close()};bt.appendChild(x)});
+  m.appendChild(bt);ov.appendChild(m);ov.addEventListener('mousedown',function(e){if(e.target===ov)close()});
+  document.addEventListener('keydown',onk);document.body.appendChild(ov);
+  var f=m.querySelector('input');if(f)f.focus();return close;
+}
+function info(title,text){modal(title,el('p',null,esc(text)),[{label:'Entendido',cls:'primary'}])}
+function ask(title,text,okLabel,fn,cls){modal(title,el('p',null,esc(text)),[{label:'Cancelar'},{label:okLabel,cls:cls||'primary',fn:function(){fn()}}])}
+
+/* ---------- pantallas e historial (migas de pan) ---------- */
+function show(name,push){
+  screen=name;['home','count','res'].forEach(function(n){$('s-'+n).classList.toggle('on',n===name)});
+  if(push)history.pushState({s:name},'','');
+  if(name==='count')renderCount();if(name==='res')renderRes();if(name==='home')renderHome();
+  window.scrollTo(0,0);
+}
+window.addEventListener('popstate',function(e){
+  var s=(e.state&&e.state.s)||'home';show(s,false);
+});
+
+/* ---------- inicio ---------- */
+function renderHome(){$('bContinue').style.display=(load()?'inline-block':'none')}
+function defaultParties(){
+  return [0,1,2,3].map(function(i){return{id:i+1,name:'Partido '+(i+1),color:COLORS[[0,5,3,2][i]][1],votes:0}})
+}
+$('bStart').onclick=function(){
+  var n=parseInt($('censo').value,10);
+  if(!(n>=3&&n<=60)){info('Número no válido','Escribe un número de votantes entre 3 y 60.');return}
+  var go=function(){S.censo=n;S.parties=defaultParties();S.hist=[];S.nid=5;save();show('count',true)};
+  if(load())ask('¿Empezar de cero?','Hay un recuento guardado. Si empiezas de cero se borrará.','Empezar de cero',go,'warn');else go();
+};
+$('bContinue').onclick=function(){var d=load();if(!d)return;S.censo=d.censo;S.parties=d.parties;S.nid=d.nid||10;S.hist=[];$('censo').value=S.censo;show('count',true)};
+
+/* ---------- recuento ---------- */
+function renderCount(){
+  var box=$('parties');box.innerHTML='';
+  S.parties.forEach(function(p){
+    var c=el('div',{class:'party'});c.style.setProperty('--c',p.color);c.style.setProperty('--tc',tc(p.color));
+    var top=el('div',{class:'top'});top.appendChild(el('div',{class:'name'},esc(p.name)));
+    var ed=el('button',{class:'edit','aria-label':'Editar '+p.name},'✏️');ed.onclick=function(){editParty(p)};top.appendChild(ed);c.appendChild(top);
+    var num=el('div',{class:'num',role:'button',tabindex:'0','aria-label':p.name+': '+p.votes+' votos. Toca para sumar'},p.votes+'<small>de '+S.censo+' votos</small>');
+    num.onclick=function(){addVote(p,1)};num.onkeydown=function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();addVote(p,1)}};c.appendChild(num);
+    var ctl=el('div',{class:'ctl'});
+    var m=el('button',{'aria-label':'Quitar un voto a '+p.name},'−');m.disabled=p.votes<=0;m.onclick=function(){addVote(p,-1)};
+    var pl=el('button',{class:'plus','aria-label':'Añadir un voto a '+p.name},'＋ voto');pl.onclick=function(){addVote(p,1)};
+    ctl.appendChild(m);ctl.appendChild(pl);c.appendChild(ctl);box.appendChild(c);
+  });
+  var t=total(),st=$('status');
+  st.className='status'+(t===S.censo?' ok':(t>S.censo?' over':''));
+  st.textContent='Votos contados: '+t+' / '+S.censo+(t>S.censo?' (¡sobran!)':'');
+  $('bUndo').disabled=!S.hist.length;$('bAdd').disabled=S.parties.length>=8;
+}
+function addVote(p,d){
+  if(d>0&&total()>=S.censo){info('Ya están todos los votos','Se han contado ya los '+S.censo+' votos de la clase. Si te has equivocado, quita un voto con − o pulsa ✏️ para corregir.');return}
+  if(p.votes+d<0)return;
+  snap();p.votes+=d;save();renderCount();
+}
+$('bUndo').onclick=function(){if(!S.hist.length)return;S.parties=JSON.parse(S.hist.pop());save();renderCount();toast('Última acción deshecha')};
+
+function paletteNode(sel,used,onPick){
+  var w=el('div',{class:'palette',role:'group','aria-label':'Color del partido'});
+  COLORS.forEach(function(c){
+    var b=el('button',{class:'sw','aria-label':c[0],'aria-pressed':String(c[1]===sel.v),title:c[0]});b.style.background=c[1];
+    if(used.indexOf(c[1])>-1&&c[1]!==sel.v)b.disabled=true;
+    b.onclick=function(){sel.v=c[1];[].forEach.call(w.children,function(x){x.setAttribute('aria-pressed','false')});b.setAttribute('aria-pressed','true')};
+    w.appendChild(b)});
+  return w;
+}
+function editParty(p){
+  var isNew=!p;
+  var q=p||{id:S.nid,name:'Partido '+(S.parties.length+1),color:'',votes:0};
+  var used=S.parties.filter(function(x){return x!==p}).map(function(x){return x.color});
+  var sel={v:q.color};
+  if(!sel.v){for(var i=0;i<COLORS.length;i++){if(used.indexOf(COLORS[i][1])<0){sel.v=COLORS[i][1];break}}}
+  var body=el('div');
+  body.appendChild(el('label',{for:'pn'},'Nombre del partido'));
+  var inp=el('input',{type:'text',id:'pn',maxlength:'24'});inp.value=q.name;body.appendChild(inp);
+  body.appendChild(el('label',null,'Color (cada partido, uno distinto)'));
+  body.appendChild(paletteNode(sel,used));
+  var vi;
+  if(!isNew){body.appendChild(el('label',{for:'pv'},'Votos'));vi=el('input',{type:'number',id:'pv',min:'0',max:String(S.censo),inputmode:'numeric'});vi.value=q.votes;body.appendChild(vi)}
+  var btns=[{label:'Cancelar'}];
+  if(!isNew&&S.parties.length>2)btns.unshift({label:'Eliminar',cls:'warn',fn:function(){
+    ask('¿Eliminar partido?','Se quitará «'+q.name+'» y sus votos.','Eliminar',function(){snap();S.parties.splice(S.parties.indexOf(p),1);save();renderCount()},'warn');}});
+  btns.push({label:'Guardar',cls:'primary',fn:function(){
+    var nm=inp.value.trim();if(!nm){inp.style.borderColor='#b3261e';inp.focus();return false}
+    var dup=S.parties.some(function(x){return x!==p&&x.name.toLowerCase()===nm.toLowerCase()});
+    if(dup){info('Nombre repetido','Ya hay un partido con ese nombre. Elige otro.');return false}
+    var v=q.votes;
+    if(vi){v=parseInt(vi.value,10);if(isNaN(v)||v<0){info('Votos no válidos','Escribe un número de votos de 0 en adelante.');return false}
+      var otros=total()-q.votes;if(otros+v>S.censo){info('Demasiados votos','Con ese número se pasarían de '+S.censo+' votos en total. Como mucho puede tener '+(S.censo-otros)+'.');return false}}
+    snap();q.name=nm;q.color=sel.v;q.votes=v;
+    if(isNew){S.parties.push(q);S.nid++}
+    save();renderCount();}});
+  modal(isNew?'Nuevo partido':'Editar partido',body,btns);
+}
+$('bAdd').onclick=function(){editParty(null)};
+$('bResults').onclick=function(){
+  var t=total();
+  var go=function(){show('res',true)};
+  if(t<S.censo)ask('Faltan votos por contar','Se han contado '+t+' de '+S.censo+'. ¿Ver los resultados provisionales?','Ver resultados',go);else go();
+};
+
+/* ---------- resultados ---------- */
+function sorted(){return S.parties.slice().sort(function(a,b){return b.votes-a.votes})}
+function renderRes(){hemi();chart();table();majs();coal()}
+
+function hemi(){
+  var N=S.censo,R=N<=10?1:(N<=24?3:(N<=40?4:5));
+  var W=700,cx=W/2,cy=345,rin=150,rout=300,rows=[],i;
+  var radii=[];for(i=0;i<R;i++)radii.push(R===1?(rin+rout)/2:rin+(rout-rin)*i/(R-1));
+  var sum=radii.reduce(function(a,b){return a+b},0),left=N,counts=[];
+  for(i=0;i<R;i++){var n=i===R-1?left:Math.round(N*radii[i]/sum);counts.push(n);left-=n}
+  var seats=[];
+  for(i=0;i<R;i++){for(var k=0;k<counts[i];k++){var th=counts[i]===1?Math.PI/2:Math.PI-Math.PI*k/(counts[i]-1);seats.push({th:th,r:radii[i]})}}
+  seats.sort(function(a,b){return b.th-a.th||a.r-b.r});
+  var ord=[];sorted().forEach(function(p){for(var j=0;j<p.votes&&ord.length<N;j++)ord.push(p)});
+  // orden de asiento: se respeta el orden de la lista (no por tamaño) para que no cambie al contar
+  ord=[];S.parties.forEach(function(p){for(var j=0;j<p.votes&&ord.length<N;j++)ord.push(p)});
+  var gap=R>1?(rout-rin)/(R-1):80,minArc=Infinity;
+  for(i=0;i<R;i++){if(counts[i]>1)minArc=Math.min(minArc,Math.PI*radii[i]/(counts[i]-1))}
+  var rad=Math.max(9,Math.min(gap*0.4,minArc*0.42,30));
+  var svg='<svg viewBox="0 0 '+W+' 375" role="img" aria-label="Hemiciclo con '+N+' escaños">';
+  seats.forEach(function(s,idx){
+    var x=cx+s.r*Math.cos(s.th),y=cy-s.r*Math.sin(s.th),p=ord[idx];
+    svg+=p?'<circle cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="'+rad.toFixed(1)+'" fill="'+p.color+'" stroke="#0006" stroke-width="1.5"/>'
+          :'<circle cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="'+rad.toFixed(1)+'" fill="#fff" stroke="#9aa6b2" stroke-width="2" stroke-dasharray="4 3"/>';
+  });
+  var t=total();
+  svg+='<text x="'+cx+'" y="'+(cy-34)+'" text-anchor="middle" font-size="60" font-weight="800" fill="#1F4E79">'+t+'</text>'
+      +'<text x="'+cx+'" y="'+(cy+4)+'" text-anchor="middle" font-size="22" fill="#5b6573">de '+N+' escaños</text></svg>';
+  $('hemi').innerHTML=svg;
+  $('legend').innerHTML=S.parties.map(function(p){return '<span class="chip" style="background:'+p.color+';color:'+tc(p.color)+'">'+esc(p.name)+': '+p.votes+'</span>'}).join('')
+    +(t<N?'<div style="color:#5b6573;margin-top:.3rem">Los círculos vacíos son votos aún sin contar.</div>':'');
+}
+
+function chart(){
+  var P=S.parties,n=P.length,W=520,H=340,L=44,B=60,T=24,Rm=12,pw=W-L-Rm,ph=H-T-B,N=S.censo;
+  var svg='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Gráfica de barras de votos por partido">';
+  var step=N>30?10:(N>12?5:2);
+  for(var v=0;v<=N;v+=step){var y=T+ph-ph*v/N;svg+='<line x1="'+L+'" x2="'+(W-Rm)+'" y1="'+y+'" y2="'+y+'" stroke="#e2e8f0"/><text x="'+(L-6)+'" y="'+(y+4)+'" text-anchor="end" font-size="12" fill="#5b6573">'+v+'</text>'}
+  var bw=Math.min(70,pw/n*0.62),gap=pw/n;
+  P.forEach(function(p,i){
+    var h=ph*p.votes/N,x=L+gap*i+(gap-bw)/2,y=T+ph-h;
+    svg+='<rect x="'+x+'" y="'+y+'" width="'+bw+'" height="'+h+'" fill="'+p.color+'" stroke="#0006" stroke-width="1.5" rx="3"/>';
+    svg+='<text x="'+(x+bw/2)+'" y="'+(y-6)+'" text-anchor="middle" font-size="15" font-weight="700" fill="#1b2430">'+p.votes+'</text>';
+    var nm=p.name.length>12?p.name.slice(0,11)+'…':p.name;
+    svg+='<text x="'+(x+bw/2)+'" y="'+(H-B+18)+'" text-anchor="middle" font-size="13" fill="#1b2430">'+esc(nm)+'</text>';
+    svg+='<text x="'+(x+bw/2)+'" y="'+(H-B+36)+'" text-anchor="middle" font-size="12" fill="#5b6573">'+pct(p.votes)+'</text>';
+  });
+  var ym=T+ph-ph*majority()/N;
+  svg+='<line x1="'+L+'" x2="'+(W-Rm)+'" y1="'+ym+'" y2="'+ym+'" stroke="#E8770E" stroke-width="2.5" stroke-dasharray="7 5"/>'
+     +'<text x="'+(W-Rm-4)+'" y="'+(ym-6)+'" text-anchor="end" font-size="12" font-weight="700" fill="#E8770E">mayoría absoluta: '+majority()+'</text>'
+     +'<line x1="'+L+'" x2="'+L+'" y1="'+T+'" y2="'+(T+ph)+'" stroke="#5b6573"/><line x1="'+L+'" x2="'+(W-Rm)+'" y1="'+(T+ph)+'" y2="'+(T+ph)+'" stroke="#5b6573"/></svg>';
+  $('chart').innerHTML=svg;
+}
+function pct(v){return (v*100/S.censo).toFixed(1).replace('.',',')+' %'}
+
+function table(){
+  var h='<table><tr><th>Partido</th><th>Votos = escaños</th><th>Fracción</th><th>Porcentaje</th></tr>';
+  sorted().forEach(function(p){h+='<tr><td class="l"><span class="dot" style="background:'+p.color+'"></span>'+esc(p.name)+'</td><td><b>'+p.votes+'</b></td><td>'+p.votes+'/'+S.censo+'</td><td>'+pct(p.votes)+'</td></tr>'});
+  h+='<tr><td class="l"><b>Total contado</b></td><td><b>'+total()+'</b></td><td>'+total()+'/'+S.censo+'</td><td>'+pct(total())+'</td></tr></table>';
+  $('table').innerHTML=h;
+}
+
+function majs(){
+  var s=sorted(),m=majority(),top=s[0],h='';
+  var tied=s.filter(function(p){return p.votes===top.votes});
+  if(total()===0){$('majs').innerHTML='<p>Todavía no hay votos.</p>';return}
+  if(tied.length>1)h+='<p><b>Mayoría simple:</b> hay empate en cabeza entre '+tied.map(function(p){return esc(p.name)}).join(' y ')+' ('+top.votes+' escaños). Nadie tiene mayoría simple.</p>';
+  else h+='<p><b>Mayoría simple:</b> <span class="chip" style="background:'+top.color+';color:'+tc(top.color)+'">'+esc(top.name)+'</span> con '+top.votes+' escaños (el que más tiene).</p>';
+  if(top.votes>=m&&tied.length===1)h+='<p><b>Mayoría absoluta ('+m+' de '+S.censo+'):</b> sí, <b>'+esc(top.name)+'</b> gobierna sin pactos.</p>';
+  else h+='<p><b>Mayoría absoluta ('+m+' de '+S.censo+'):</b> nadie llega. Al partido más votado le faltan <b>'+(m-top.votes)+'</b> escaños.</p>';
+  if(S.censo%2===1)h+='<p style="color:#5b6573;font-size:.9em">Recuerda: la mitad de '+S.censo+' es '+(S.censo/2).toString().replace('.',',')+', así que hacen falta '+m+'.</p>';
+  $('majs').innerHTML=h;
+}
+
+function coal(){
+  var P=S.parties.filter(function(p){return p.votes>0}),m=majority(),res=[],n=P.length;
+  if(P.some(function(p){return p.votes>=m})){$('coal').innerHTML='<p>Un partido ya tiene mayoría absoluta: no necesita coalición.</p>';return}
+  for(var mask=1;mask<(1<<n);mask++){
+    var mem=[],sum=0;for(var i=0;i<n;i++)if(mask&(1<<i)){mem.push(P[i]);sum+=P[i].votes}
+    if(mem.length<2||sum<m)continue;
+    var minimal=mem.every(function(x){return sum-x.votes<m});
+    if(minimal)res.push({mem:mem,sum:sum});
+  }
+  res.sort(function(a,b){return a.mem.length-b.mem.length||b.sum-a.sum});
+  var h='<p>Partidos que sumados llegan a <b>'+m+'</b> escaños (solo se muestran las combinaciones que no tienen partidos «de sobra»):</p>';
+  if(!res.length)h+='<p class="note">Ninguna combinación llega a '+m+' (faltan votos por contar).</p>';
+  else{h+='<table><tr><th>Coalición</th><th>Suma</th></tr>';
+    res.forEach(function(r){h+='<tr><td class="l">'+r.mem.map(function(p){return '<span class="chip" style="background:'+p.color+';color:'+tc(p.color)+'">'+esc(p.name)+'</span>'}).join('+')+'</td><td><b>'+r.sum+'</b></td></tr>'});h+='</table>'}
+  // parejas que NO llegan
+  var no=[];for(var a=0;a<n;a++)for(var b=a+1;b<n;b++){var s=P[a].votes+P[b].votes;if(s<m)no.push(esc(P[a].name)+' + '+esc(P[b].name)+' = '+s)}
+  if(no.length)h+='<p style="margin-top:.7rem"><b>Parejas que no llegan:</b> '+no.join(' · ')+'</p>';
+  $('coal').innerHTML=h;
+}
+
+$('bBack').onclick=function(){history.back()};
+$('bPrint').onclick=function(){window.print()};
+$('bBig').onclick=function(){var on=!document.body.classList.contains('big');document.body.classList.toggle('big',on);$('bBig').setAttribute('aria-pressed',String(on));try{localStorage.setItem(KEY+'.big',on?'1':'')}catch(e){}};
+try{if(localStorage.getItem(KEY+'.big')){document.body.classList.add('big');$('bBig').setAttribute('aria-pressed','true')}}catch(e){}
+
+/* ---------- arranque ---------- */
+history.replaceState({s:'home'},'','');
+show('home',false);
+window.__app={S:S,show:show};
+})();
+</script>
+</body>
+</html>
